@@ -28,8 +28,13 @@ The P5/P7 records omit CSV and P4 weight paths; the stage manifest documents
 the split registry and P4 PASS summary as the explicit provenance links and
 cross-checks their hashes against P5/P7. Local T4 repeat and resume checks
 passed for A0; the A0/D4/WIDE smoke measurements are recorded. The notebook
-and current progress report are also in the private Drive reports folder. T3
-and Colab T4 remain NOT_RUN. The first Colab T3 attempt failed because Step 2 extracted `code.zip` inside the package; the notebook fix moves extracted code to `/content/work/code` and cleans that stale folder. Rerun Steps 2–3 before T4. No full training run has started. See
+and current progress report are also in the private Drive reports folder.
+Colab T3 now passes; its private environment record is on Drive. The first T4
+attempt failed before model construction because Python retained a
+`training_config` import from the old nested `/content/work/package/code`
+path. The notebook now purges cached `dronedet` imports and validates the
+schema under `/content/work/code` before T3/T4. Rerun Steps 2–4. No full
+training run has started. See
 [`CNN_V5_1_TRAINING_PROGRESS_REPORT.md`](reports/v5.1/CNN_V5_1_TRAINING_PROGRESS_REPORT.md)
 and machine-local `local/study-v5-1/training_t2_staging_progress.json`.
 The original T2 stop record remains historical evidence.

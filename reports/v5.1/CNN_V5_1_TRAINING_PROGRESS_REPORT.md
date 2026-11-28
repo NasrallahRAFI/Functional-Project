@@ -14,9 +14,9 @@ Membership SHA-256: `81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768ee
 | T0 | PASS | Plan copied and hashed in `STUDY.md`; run IDs and schema recorded. |
 | T1 | PASS | Model, config loader, trainer, keyed data loader, runner and tests. Model and selection unit checks: 12 passed. |
 | T2 | PASS | Allow-listed package staged locally; 15 manifest entries, all source and staged-byte hashes verified. Code snapshot is pinned to commit `116b92f713a29e6af1d5c9b365f01da281c0777a`; nine private Drive chunks were replaced from these staged parts and their sizes match the local parts manifest. Per-part and archive hashes still require Colab reassembly verification. |
-| T3 | FAIL (first attempt) | Colab Step 3 rejected extra files under `package/code`; Step 2 had extracted `code.zip` inside the integrity-checked package. The notebook now removes that stale extraction and unpacks source to `/content/work/code`. Rerun Steps 2–3 to close T3. |
+| T3 | PASS | Colab preflight wrote `colab_preflight_env.json` with the pinned package manifest and archive hashes, CPU runtime, exact row counts, class-weight checks and keyed augmentation checks. |
 | T4 local | PASS | Repeat and resume smokes described below; A0/D4/WIDE timings measured on the local Windows CPU. |
-| T4 Colab | NOT_RUN | Requires a Colab CPU runtime. |
+| T4 Colab | FAIL (first attempt before training) | The smoke runner imported `training_config` from the previous nested `/content/work/package/code` path; Step 4 then could not find that path's deleted schema. The notebook now clears cached `dronedet` modules and re-imports from `/content/work/code`, validating the schema location before T3/T4. No smoke model started. |
 | T5–T8 | NOT_RUN | No full run or candidate selection has started. |
 
 ## Staged package
@@ -45,16 +45,16 @@ The A0, D4 and WIDE parameter counts matched their fixed values. The data loader
 
 | Gate | State | Evidence / outstanding work |
 |---|---|---|
-| TR-I1 | FAIL (first Colab preflight) | `_verify_package` found unrecorded extracted code under `package/code`. The staged archive itself reassembled in the prior cells; rerun package verification after the corrected sibling extraction. |
-| TR-I2 | NOT_RUN | The preflight stopped at `_verify_package` before the Colab work-directory forbidden-path scan. |
-| TR-M1 | PASS local | Train/validation manifests match P5 cache indexes; P4 IDs/weights match train rows; normalizer is P5 train-fitted. Colab repeat remains pending. |
-| TR-W | PASS local | Nonnegative P4 weights; class sums 0.6500000016 and 0.3500000001. |
+| TR-I1 | PASS Colab | `colab_preflight_env.json` records the pinned package-manifest and reassembled-archive hashes after `_verify_package` passed. |
+| TR-I2 | PASS Colab | The Colab work-directory scan and package-path scan completed without forbidden paths before the preflight environment record was written. |
+| TR-M1 | PASS Colab | Colab preflight checked 12,406 train rows and 2,443 validation rows; the loader verifies row/cache/weight/normalizer membership. |
+| TR-W | PASS Colab | Colab assertions confirmed nonnegative P4 weights and class sums within 1e-6 of `.65/.35`. |
 | TR-N1 | PASS | All three architectures assert exact parameter counts; 8 unit tests passed. |
-| TR-A | PASS local | Fixed-key full-augmentation batches repeat exactly, are finite, and have the required tensor shape. |
-| TR-D | PASS local | Repeated A0 best checkpoint hashes match; resumed best checkpoint equals uninterrupted output and loaded last-state components compare equal. Colab smoke remains pending. |
+| TR-A | PASS Colab | Fixed-key full-augmentation batches repeat exactly in Colab, are finite, and have the required tensor shape. |
+| TR-D | NOT_RUN on Colab | Local repeat/resume evidence passes; the Colab smoke cell failed before model construction, so no Colab repeat/resume result exists yet. |
 | TR-R | PASS for smoke runs only | Each completed smoke has finite metrics, `COMPLETE.json`, and restored best checkpoint. No full run exists yet. |
 | TR-S | NOT_RUN | Frozen selection rule awaits completed full runs. |
 | TR-F | NOT_RUN | No selected checkpoint exists. |
 | TR-T | PASS to date | No test/OOD inputs were accessed; threshold stage remains NOT_RUN. |
 
-Next required action is to refresh the Colab notebook from Drive, rerun Step 2 so it removes the stale `package/code` folder and extracts to `/content/work/code`, then rerun Step 3. T3 must pass before T4 or any full training run starts.
+Next required action is to refresh the Colab notebook from Drive, then rerun Steps 2, 3 and 4 in order. Step 2 now removes cached imports from the previous nested source path, and Step 3/4 assert that the schema resolves inside `/content/work/code`. Full training remains gated on T4 passing.
