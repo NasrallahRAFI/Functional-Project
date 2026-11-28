@@ -60,16 +60,25 @@ def write_p7_handoff(output_directory: str | Path, *, phase_states: dict[str, st
         artifacts.append({"name": raw.name, "sha256": _sha256(raw), "bytes": raw.stat().st_size,
                           "kind": "approved_plan" if raw == plan.resolve() else
                                   "contract" if raw == contract.resolve() else
-                                  "preparation_report" if raw == report.resolve() else "implementation_source"})
+                                  "preparation_report" if raw == report.resolve() else
+                                  "environment_snapshot" if raw.name == "environment_snapshot.json" else
+                                  "implementation_source"})
     frozen_hash = None
     if frozen_membership_path is not None:
         frozen = Path(frozen_membership_path)
         if frozen.is_file():
-            frozen_hash = _sha256(frozen)
-    ledger = build_gate_ledger(phase_states, plan_sha256=plan_hash, contract_sha256=contract_hash,
-                               evidence=evidence)
-    blocking = [row["phase"] for row in ledger if row["phase"] != "P7" and row["state"] != "PASS"]
+            frozen_record = json.loads(frozen.read_text(encoding="utf-8"))
+            frozen_hash = frozen_record.get("membership_sha256")
+            if (not isinstance(frozen_hash, str) or len(frozen_hash) != 64
+                    or any(ch not in "0123456789abcdef" for ch in frozen_hash)):
+                raise ValueError("P7 frozen record lacks a valid membership SHA-256")
+    blocking = [phase for phase in _PHASES
+                if phase != "P7" and phase_states.get(phase, "NOT_RUN") != "PASS"]
     state = "PASS" if not blocking and frozen_hash is not None else "NOT_RUN"
+    final_states = dict(phase_states)
+    final_states["P7"] = state
+    ledger = build_gate_ledger(final_states, plan_sha256=plan_hash, contract_sha256=contract_hash,
+                               evidence=evidence)
     handoff = {"study_id": "study-v5-1", "phase": "P7", "state": state,
                "recorded_utc": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                "plan_sha256": plan_hash, "contract_sha256": contract_hash,

@@ -16,6 +16,112 @@ from .artifacts import canonical_json_bytes
 from .randomness import integer, ranked, uniform
 
 
+def frontend_roundtrip_parity(train_rows: Iterable[dict[str, Any]], *, config,
+                              path_resolver: Callable[[dict[str, Any]], str | Path],
+                              loader: Callable[[str | Path, Any], np.ndarray],
+                              clips_per_rate: int = 20,
+                              rates: tuple[int, ...] = (16_000, 22_050, 44_100, 48_000),
+                              max_error_db: float = 0.05) -> dict[str, Any]:
+    """T1: compare live streaming windows with the declared offline roundtrip."""
+    from dronedet.features import mel_power, resample, to_db
+    from demo.run_demo import LiveWindowBuilder
+
+    rows = [dict(row) for row in train_rows if row.get("split") == "train"]
+    if clips_per_rate <= 0 or not rows:
+        raise ValueError("T1 requires train rows and a positive clips-per-rate count")
+    results: dict[str, Any] = {}
+    for rate in rates:
+        chosen = ranked("file_order", [
+            ([str(row["source_revision"]), str(row["relative_path"])], row)
+            for row in rows
+        ])[:clips_per_rate]
+        clip_results = []
+        for row in chosen:
+            standardized = np.asarray(loader(path_resolver(row), config), dtype=np.float32)
+            if standardized.ndim != 1 or not standardized.size or not np.isfinite(standardized).all():
+                raise ValueError(f"T1 loader returned invalid train waveform for {row['clip_id']}")
+            at_rate = resample(standardized, config.sr, rate, quality=config.resample_quality)
+            roundtrip = resample(at_rate, rate, config.sr, quality=config.resample_quality)
+            builder = LiveWindowBuilder(config, rate)
+            windows: list[np.ndarray] = []
+            for offset in range(0, len(at_rate), 4096):
+                windows.extend(builder.push(at_rate[offset:offset + 4096]))
+            windows.extend(builder.finish())
+            starts = list(builder.emitted_starts)
+            if len(windows) != len(starts):
+                raise AssertionError("T1 streaming windows and emitted starts differ")
+            if not windows:
+                raise ValueError(f"T1 produced no ready windows for train clip {row['clip_id']}")
+            errors = []
+            for window, start in zip(windows, starts):
+                end = start + config.win_samples
+                if end > len(roundtrip):
+                    raise AssertionError("T1 emitted window exceeds offline roundtrip waveform")
+                offline = roundtrip[start:end]
+                if len(offline) != config.win_samples:
+                    raise AssertionError("T1 offline window has an invalid sample count")
+                live_db = to_db(mel_power(window, config), config)
+                offline_db = to_db(mel_power(offline, config), config)
+                if live_db.shape != offline_db.shape:
+                    raise AssertionError("T1 streaming and offline mel shapes differ")
+                errors.append(float(np.max(np.abs(live_db - offline_db))))
+            clip_results.append({"clip_id": str(row["clip_id"]), "rate_hz": rate,
+                                 "windows": len(windows), "max_abs_mel_db_error": max(errors),
+                                 "pass": max(errors) <= max_error_db})
+        rate_max = max(item["max_abs_mel_db_error"] for item in clip_results)
+        results[str(rate)] = {"clips": clip_results, "max_abs_mel_db_error": rate_max,
+                              "limit_db": max_error_db, "pass": rate_max <= max_error_db}
+    return {"state": "PASS" if all(item["pass"] for item in results.values()) else "FAIL",
+            "clips_per_rate": clips_per_rate, "rates_hz": list(rates), "by_rate": results}
+
+
+def vote_reset_parity() -> dict[str, Any]:
+    """T2: assert the fixed three-vote decision and fresh-history reset behavior."""
+    from demo.run_demo import VoteSmoother
+
+    cases = [
+        {"name": "two_positive", "scores": [1.0, 1.0, -1.0], "expected": True},
+        {"name": "two_negative", "scores": [-1.0, 1.0, -1.0], "expected": False},
+        {"name": "threshold_inclusive", "scores": [0.5, 0.5, -1.0], "expected": True},
+    ]
+    def browser_reference(scores: list[float], threshold: float, *, reset_after: set[int] | None = None,
+                          invalid_after: set[int] | None = None) -> list[bool | None]:
+        votes: list[bool] = []
+        decisions: list[bool | None] = []
+        reset_after = reset_after or set()
+        invalid_after = invalid_after or set()
+        for index, score in enumerate(scores):
+            if index in reset_after or index in invalid_after:
+                votes = []
+                decisions.append(None)
+                continue
+            votes.append(score >= threshold)
+            votes = votes[-3:]
+            decisions.append(None if len(votes) < 3 else sum(votes) >= 2)
+        return decisions
+
+    outputs = []
+    for case in cases:
+        smoother = VoteSmoother(3)
+        ready = [smoother.push(score, 0.5) for score in case["scores"]]
+        browser = browser_reference(case["scores"], 0.5)
+        outputs.append({"name": case["name"], "ready": ready, "browser_ready": browser,
+                        "pass": ready == [None, None, case["expected"]] and ready == browser})
+    smoother = VoteSmoother(3)
+    prefix = [smoother.push(score, 0.5) for score in (1.0, 1.0)]
+    smoother.reset()  # same reset boundary used for a new file/gap/recovery
+    after_reset = [smoother.push(score, 0.5) for score in (-1.0, 1.0, -1.0)]
+    browser_reset = browser_reference([1.0, 1.0, -1.0, -1.0, 1.0, -1.0], 0.5, reset_after={2})
+    reset_pass = (prefix == [None, None] and after_reset == [None, None, False]
+                  and after_reset == browser_reset[3:])
+    return {"state": "PASS" if reset_pass and all(item["pass"] for item in outputs) else "FAIL",
+            "cases": outputs, "reset_sequence": {"prefix": prefix, "after_reset": after_reset,
+                                                   "browser_after_reset": browser_reset[3:],
+                                                   "pass": reset_pass},
+            "contract_resets": ["standby", "buffering", "recovered_capture_or_generation_change",
+                                "new_file_or_session", "stop", "real_gap"]}
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:

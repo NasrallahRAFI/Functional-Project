@@ -111,4 +111,15 @@ The output directory is `local/study-v5-1/attempts/v51-budget-1g-a5/p5-o0-a6-202
 
 A prior launcher invocation stopped before entering P5 because the YAML still contained the removed `B6_draws` field. The config was aligned with O0-A6 and the preserved preflight log is `local/study-v5-1/attempts/v51-budget-1g-a5/p5-o0-a6-20261128T143000Z.log`; it produced no P5 artifacts and read no source data.
 
-P6-P7 remain NOT_RUN. No model training, threshold selection, runtime activation, or test/OOD evaluation occurred.
+## O0-A6 P6 validation replay
+
+**Attempt:** `p6-o0-a6-20261128T134348Z`  
+**Result:** P6 PASS. The frozen split-008 membership was hash-checked before replay. The existing CNN V4.0 seed-42 checkpoint was used in raw-score-only mode; no threshold was selected.
+
+T1 passed on 20 deterministically ranked frozen-train clips at each of 16,000, 22,050, 44,100, and 48,000 Hz. Maximum absolute mel-dB error was 0.000 dB in each rate comparison, below the 0.05 dB limit. T2 passed ready-window, inclusive-threshold, reset, and two-of-three vote parity checks. The replay contract binds the Python builder/smoother and current browser reset source hashes.
+
+P6 selected 14 whole negative validation recordings and produced 2,153 score-only windows. All streams were label 0, strong-label (`label_weak=false`), and from validation. Measured exposure was 50.592 seconds E1, 953.312 seconds E2, 24.304 seconds E3, and 39.680 seconds E6. The baseline has no selected threshold, so episode-rate bounds remain NOT_RUN. No non-overlap positive event pool was eligible: AE/DD were excluded for possible V4 training overlap, MIC/Wang remain sealed, and ITU timing records admit zero events. P6 recorded zero eligible positive event groups rather than manufacturing event results. Test/OOD waveforms were not opened.
+
+The passing P6 summary is under `local/study-v5-1/attempts/v51-budget-1g-a5/p6-o0-a6-20261128T134348Z/`. Earlier P6 attempts remain preserved: a setup-only missing-torch preflight, then a T2 fixture failure found and corrected before this pass.
+
+P7 closes the preparation with a hash-only handoff manifest and phase gate ledger bound to the O0-A6 plan/contract and frozen membership. The P7 handoff carries the exact V5.1/V4 replay environment package snapshot. All authorized preparation phases A0 and P0–P7 pass. Model training, new-model threshold selection, runtime activation, and held-out test/OOD evaluation remain NOT_RUN and unauthorized.

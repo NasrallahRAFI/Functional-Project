@@ -2,7 +2,7 @@
 
 Status: O0-A2 corpus-005/split-005 and O0-A3/O0-A4 capped failures remain immutable history. O0-A5 retains the exact 1 GiB byte ceiling and full AE/DD/ITU inputs, and raises the B0 reference-median clip cap from 20x to 105x for one new attempt.
 
-The O0-A5 target corpus-007/split-008 reuses byte-identical P1/P2/P3 artifacts from O0-A4 and binds them to the amended contract. P4 passed R-LED, B0, B1, B2, B3/B4, and B5. O0-A6's single P5 attempt on the unchanged split-008 passed both amended gates: A-chk mean error 0.617732 dB over 200 pairs; exact B6 expected-mass shares meet the 5% floor in all six bins for both classes. P6-P7 remain NOT_RUN. The 105x cap is confirmed feasible for this membership but is a documented relaxation of the clip-level concentration limit.
+The O0-A5 target corpus-007/split-008 reuses byte-identical P1/P2/P3 artifacts from O0-A4 and binds them to the amended contract. P4 passed R-LED, B0, B1, B2, B3/B4, and B5. O0-A6's single P5 attempt on the unchanged split-008 passed both amended gates: A-chk mean error 0.617732 dB over 200 pairs; exact B6 expected-mass shares meet the 5% floor in all six bins for both classes. P6 passed T1/T2 and the permitted raw-score-only V4 validation replay; it produced no positive event curve and selected no threshold. P7 recorded the final hash-only handoff and phase ledger. A0/P0-P7 are complete. The 105x cap is confirmed feasible for this membership but is a documented relaxation of the clip-level concentration limit.
 Preparation phases A0 and P0–P7 are authorized. Model training, new-model
 threshold selection, local recording, downloads, and held-out evaluation are
 not authorized. V4 runtime selection remains active and unchanged.
