@@ -2,15 +2,15 @@
 
 **Prepared:** 27 November 2026
 
-**Status:** final document for owner approval; implementation and preparation remain unexecuted.
+**Status:** O0-approved preparation plan with the completed execution results appended in §15 (28 November 2026). A0/P0–P7 passed for the current split-008 preparation. The appended record is informational and does not authorize training, threshold selection, runtime activation, recording, downloads, or held-out evaluation.
 
 **Scope:** source admission, deterministic preparation, frozen membership, sampling weights, augmentation interfaces, and validation-stream evidence for CNN V5.1. Architecture, loss, optimizer, training schedule, V5.1 training, operating-point activation, and held-out evaluation require separate authorization.
 
-**Authority:** this revision supersedes both pasted proposals. It becomes the execution plan only when O0 is recorded. Publication of this document is not O0.
+**Authority:** this revision superseded both pasted proposals and governed execution after O0. The approved execution snapshot is identified by SHA-256 `a9b0f30d7ea3c93a780fe97cbd1dc0a8a2d510439d61e75a0b11b28d540ddfbf`. This working copy now includes a post-execution results addition and therefore has a different file hash; the addition does not alter the approved plan or its companion contract. The P7 handoff remains bound to the approved snapshot hash.
 
 **Convention:** **Fixed** means implement literally; **Default** means use the stated value unless changed before O0; **Open** identifies an owner-controlled action with an inactive default. Missing rules or failed blocking gates require a recorded stop, not a workaround.
 
-The companion `DATA_PREPARATION_CNN_V5_1_CONTRACT.json` supplies the exact artifact column sets, canonical serialization, random-draw namespaces, and gate parameters. Both files form the proposed contract. If they disagree, stop before execution. Current execution gates are `NOT_RUN`; missing implementation is `NOT_IMPLEMENTED`.
+The companion `DATA_PREPARATION_CNN_V5_1_CONTRACT.json` supplies the exact artifact column sets, canonical serialization, random-draw namespaces, and gate parameters. Both files formed the approved execution contract. If they disagree, stop before execution. The execution results and current states are recorded in §15; future model-training and held-out evaluation gates remain `NOT_RUN`.
 
 ## 0. Authorization and study boundaries
 
@@ -397,3 +397,58 @@ Primary technical references: [CochlScene paper, section II.D](https://arxiv.org
 **New attempt:** Keep corpus-007 as the byte-identical input corpus; create and register split-008 under the amended contract, then rebuild/rebind P1-P4 evidence for that attempt. Reserve `derived-build-v51-006` and `cnn-v51-006`. Do not mutate corpus-007/split-007, its 20x P4 failure, or any earlier attempt. P5 is allowed only after the new P4 identity, B0, B1, B2, and B3_B4 gates all pass. If B0 fails, preserve the failure; O0-A5 authorizes no further cap increase or selection retry.
 
 The 105x cap is a deliberate relaxation of clip-level concentration control. Report the resulting effective sample sizes and weight distribution; a passing feasibility gate does not establish equivalent generalization or justify model training without the remaining authorized preparation gates.
+
+## 15. Completed preparation results — 28 November 2026
+
+This section records the aggregate execution outcome after P7. It is a post-execution results record, not a new approval or a change to the rules above. The P7 handoff binds the approved O0-A6 plan snapshot SHA-256 `a9b0f30d7ea3c93a780fe97cbd1dc0a8a2d510439d61e75a0b11b28d540ddfbf` and contract SHA-256 `b4626fbff73437418e4a3185ffb1a6d2460cc23e6b1aa9bf5e868a77ac7568a4`.
+
+### Current frozen result
+
+The eligible result is **corpus-007/split-008**, with frozen membership SHA-256 `81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768eed92fa`. O0-A5 retained the complete AE/DD/ITU inputs and 70 whole MUSAN groups within the 1 GiB inventoried-audio limit. The prior split-007 and its O0-A4 B0 failure were not modified. O0-A6 changed only the two P5 checks described in the preparation report; it did not rebuild upstream membership or artifacts.
+
+| Measure | Completed result |
+|---|---:|
+| Combined inventoried audio | 1,073,741,524 bytes (300 bytes under 1,073,741,824) |
+| Full non-MUSAN input | 785,180,400 bytes; AE/DD/ITU retained in full |
+| Selected MUSAN | 70 groups/files; 288,561,124 bytes (29 speech, 19 music, 22 noise) |
+| P2 candidates / retained mechanical rows | 19,367 / 18,276 |
+| Frozen train / validation / test rows | 12,406 / 2,443 / 2,462 |
+| Additional train-reservoir rows | 800 MUSAN rows |
+| Frozen OOD rows | 0; MIC/Wang remained sealed and optional Cochl/local inputs were absent |
+
+The frozen split row counts and class/source composition are:
+
+| Split | Total | Class 0 | Class 1 | AE | DD | ITU | MUSAN |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Train | 12,406 | 8,010 | 4,396 | 7,608 | 650 | 3,904 | 244 |
+| Validation | 2,443 | 1,581 | 862 | 1,508 | 120 | 792 | 23 |
+| Test (sealed) | 2,462 | 1,597 | 865 | 1,507 | 120 | 795 | 40 |
+
+### Phase outcomes
+
+| Phase | State | Aggregate result |
+|---|---|---|
+| A0 | PASS | Existing V4 score/log context was summarized descriptively; no calibration or threshold claim was made. |
+| P0 | PASS | V5.1 workspace, approved plan/contract binding, implementation/dependency snapshot, and reserved identities established. |
+| P1 | PASS | Read-only inventory and label/quarantine processing completed. Current capped candidate basis: 11,704 AE, 900 DD, 5,491 ITU, and 1,272 MUSAN candidate rows; 70 selected MUSAN groups under the byte cap. No content-derived labels were introduced. |
+| P2 | PASS | 19,367 candidate rows processed; 18,276 retained with 18,276 unique retained sample hashes. Mechanical schema, AE/DD legacy preservation, and sample-identity checks passed. |
+| P3 | PASS | S1–S8 passed. Split-008 was frozen and independently reproduced with the same membership hash. Train/validation/test counts and the 800-row train-only reservoir are listed above. |
+| P4 | PASS | R-LED, B0, B1, B2, B3/B4, and B5 passed. Fitted-weight Kish ESS: negative 990.86 against floor 885.52; positive 1,346.61 against floor 1,334.28. Maximum original-unit constraint violation was `1.5632e-9`; descriptor gap report is preserved. |
+| P5 | PASS | One O0-A6 attempt on unchanged split-008 passed A-chk and B6. A-chk selected 200 pairs from 15,573,198 eligible pairs; mean absolute error 0.617732 dB (limit 3 dB). B6 exact expected mass passed every bin/class floor; lowest share was 5.0318% (class 0, bin 6) and 5.0702% (class 1, bin 6). Train/validation caches and normalizer were produced; cache content hash is `026ff2ecaa8a240383af8666f61bbfcd9ea7ef3d4e9a51c73e803d82259a43b0`. |
+| P6 | PASS | T1/T2 passed. Frontend parity covered 20 train clips at each of 16, 22.05, 44.1, and 48 kHz; maximum mel-dB error was 0.000 dB. Fourteen strong-label negative validation streams produced 2,153 raw-score windows. No positive event groups were eligible, so no event curve or threshold was produced. Test/OOD waveforms were not opened. |
+| P7 | PASS | Hash-only handoff and phase ledger sealed the preparation; no blocking preparation phases remain. |
+
+The O0-A6 P5 summary SHA-256 is `9142218ecc9f6eb21c4cf387a8d01aec06e406471a9dc655c35fc40415f5355a`. P6 summary SHA-256 is `7bbe5e5866115172a0d76e8fea5c35c93e47c83178c808821d77a1ff288e67f3`. The P7 handoff records zero blocking phases and confirms all authorized preparation gates passed. Detailed evidence and the preserved failed attempts are in [`../../reports/v5.1/DATA_PREPARATION_CNN_V5_1_REPORT.md`](../../reports/v5.1/DATA_PREPARATION_CNN_V5_1_REPORT.md) and the ignored attempt records under `../../../../local/study-v5-1/attempts/v51-budget-1g-a5/`.
+
+### Attempt history and final boundary
+
+| Amendment / identity | Result |
+|---|---|
+| O0-A2, corpus-005/split-005 | P0–P4 passed. Earlier P5 attempts failed before a complete gate result; this split is historical and not the final eligible identity. |
+| O0-A3, corpus-006/split-006 | P4 B0 failed (`primal infeasible`) at the fixed 20x reference-median clip cap. |
+| O0-A4, corpus-007/split-007 | P4 B0 failed again at 20x after the authorized MUSAN group-coverage selection. Failure and membership remain immutable. |
+| O0-A5/O0-A6, corpus-007/split-008 | P4 passed at 105x; the single authorized P5 attempt, P6 validation replay, and P7 handoff passed. This is the current preparation result. |
+
+One setup-only P5 launcher invocation stopped before reading source data because its configuration still contained the removed `B6_draws` setting. It produced no P5 artifacts and did not affect the passing O0-A6 attempt. The previous 100,000-draw B6 result is informational only; the exact expected-mass result above is the gate result.
+
+**Preparation is complete; model training has not occurred.** V5.1 architecture, loss, optimizer, training schedule, sampler/checkpoint rules, and a training seed/repeat policy remain unspecified and require a separate written specification and authorization. New-model threshold selection, runtime activation, local recording, downloads, and held-out test/OOD evaluation remain `NOT_RUN` and unauthorized. P6 used the existing V4 checkpoint in raw-score-only mode; it did not select or validate a V5.1 operating threshold.
