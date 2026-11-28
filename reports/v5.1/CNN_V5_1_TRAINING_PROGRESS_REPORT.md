@@ -16,8 +16,10 @@ Membership SHA-256: `81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768ee
 | T2 | PASS | Allow-listed package staged locally; 15 manifest entries, all source and staged-byte hashes verified. Code snapshot is pinned to commit `116b92f713a29e6af1d5c9b365f01da281c0777a`; nine private Drive chunks were replaced from these staged parts and their sizes match the local parts manifest. Per-part and archive hashes still require Colab reassembly verification. |
 | T3 | PASS | Colab preflight wrote `colab_preflight_env.json` with the pinned package manifest and archive hashes, CPU runtime, exact row counts, class-weight checks and keyed augmentation checks. |
 | T4 local | PASS | Repeat and resume smokes described below; A0/D4/WIDE timings measured on the local Windows CPU. |
-| T4 Colab | FAIL (first attempt before training) | The smoke runner imported `training_config` from the previous nested `/content/work/package/code` path; Step 4 then could not find that path's deleted schema. The notebook now clears cached `dronedet` modules and re-imports from `/content/work/code`, validating the schema location before T3/T4. No smoke model started. |
-| T5–T8 | NOT_RUN | No full run or candidate selection has started. |
+| T4 Colab | PASS | `colab_t4_smoke.json`: A0 repeat/resume hashes match; A0/D4/WIDE timings recorded on Colab CPU. |
+| T5 BASIC C0/A0 | IN_PROGRESS | `cnn-v51-006-c0-s42` has `config.json` and a Drive `last.pt`; no `COMPLETE.json` or final metrics yet. |
+| T5 FULL optimization | NOT_RUN | Stage 1 grid and conditional COMB have not started. |
+| T6–T8 | NOT_RUN | No finalist seed runs, completed selection or final training report yet. |
 
 ## Staged package
 
@@ -39,6 +41,10 @@ Each smoke used seed 42, 512 weighted draws per epoch, two epochs, and the full 
 
 The two independent A0 runs had identical best-checkpoint hashes and matching validation metrics. A third A0 run was intentionally interrupted after epoch 1, then resumed from `last.pt`; its final best checkpoint hash and metrics matched the uninterrupted run. Loaded final model, optimizer, scheduler, Torch RNG state and history were equal to the uninterrupted checkpoint payload. PyTorch's container bytes for the two `last.pt` files differed even though their loaded state was equal; best-checkpoint serialization is stable and byte-identical.
 
+## Colab T4 smoke evidence
+
+Colab reported T4 PASS. The A0 repeat and resumed best-checkpoint SHA-256 values both equal `67c8c3a1a6514d1b4201c22087df767cb7b8b5ed5bf6ad3925a3ee0344ffbe9c`. Seconds per epoch on the Colab CPU were 14.128, 13.872 and 13.708 for the two repeats and resumed run; D4 was 14.624 and WIDE was 19.224. The full record is `CNN_V5_1_TRAIN/reports/colab_t4_smoke.json`.
+
 The A0, D4 and WIDE parameter counts matched their fixed values. The data loader verified 12,406 train IDs and 2,443 validation IDs across manifests and cache indexes, P4 weights aligned in ascending clip-ID order, `.65/.35` class weight totals, finite `(1,64,28)` tensors, and repeatable keyed augmentation output. These local checks do not substitute for Colab's post-copy checks.
 
 ## Gate ledger
@@ -49,12 +55,12 @@ The A0, D4 and WIDE parameter counts matched their fixed values. The data loader
 | TR-I2 | PASS Colab | The Colab work-directory scan and package-path scan completed without forbidden paths before the preflight environment record was written. |
 | TR-M1 | PASS Colab | Colab preflight checked 12,406 train rows and 2,443 validation rows; the loader verifies row/cache/weight/normalizer membership. |
 | TR-W | PASS Colab | Colab assertions confirmed nonnegative P4 weights and class sums within 1e-6 of `.65/.35`. |
-| TR-N1 | PASS | All three architectures assert exact parameter counts; 8 unit tests passed. |
+| TR-N1 | PASS | All three architectures assert exact parameter counts; unit checks passed locally and all three were instantiated in Colab smoke runs. |
 | TR-A | PASS Colab | Fixed-key full-augmentation batches repeat exactly in Colab, are finite, and have the required tensor shape. |
-| TR-D | NOT_RUN on Colab | Local repeat/resume evidence passes; the Colab smoke cell failed before model construction, so no Colab repeat/resume result exists yet. |
-| TR-R | PASS for smoke runs only | Each completed smoke has finite metrics, `COMPLETE.json`, and restored best checkpoint. No full run exists yet. |
+| TR-D | PASS local and Colab | Repeated A0 best-checkpoint hashes match; resumed best checkpoint equals uninterrupted output. |
+| TR-R | PASS for smoke runs only | Smoke runs completed with finite metrics and restored best checkpoints. BASIC C0/A0 remains in progress without `COMPLETE.json`. |
 | TR-S | NOT_RUN | Frozen selection rule awaits completed full runs. |
 | TR-F | NOT_RUN | No selected checkpoint exists. |
 | TR-T | PASS to date | No test/OOD inputs were accessed; threshold stage remains NOT_RUN. |
 
-Next required action is to refresh the Colab notebook from Drive, then rerun Steps 2, 3 and 4 in order. Step 2 now removes cached imports from the previous nested source path, and Step 3/4 assert that the schema resolves inside `/content/work/code`. Full training remains gated on T4 passing.
+Next action is to let BASIC C0/A0 finish and confirm `COMPLETE.json`, metrics and restored `best.pt` in Drive, then run Step 6 to produce the frontend candidate bundle and provisional threshold. The FULL optimization option remains available afterward; it reuses the completed C0 run and continues the frozen schedule.

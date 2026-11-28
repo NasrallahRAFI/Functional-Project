@@ -29,12 +29,11 @@ the split registry and P4 PASS summary as the explicit provenance links and
 cross-checks their hashes against P5/P7. Local T4 repeat and resume checks
 passed for A0; the A0/D4/WIDE smoke measurements are recorded. The notebook
 and current progress report are also in the private Drive reports folder.
-Colab T3 now passes; its private environment record is on Drive. The first T4
-attempt failed before model construction because Python retained a
-`training_config` import from the old nested `/content/work/package/code`
-path. The notebook now purges cached `dronedet` imports and validates the
-schema under `/content/work/code` before T3/T4. Rerun Steps 2–4. No full
-training run has started. See
+Colab T3 and T4 now pass. T4 repeat/resume hashes match and timings are in the
+private Drive record. The owner has started BASIC C0/A0 (`cnn-v51-006-c0-s42`);
+its `last.pt` is present, but the run has not yet produced `COMPLETE.json` or
+final metrics. FULL optimization remains available after the basic candidate
+is produced. See
 [`CNN_V5_1_TRAINING_PROGRESS_REPORT.md`](reports/v5.1/CNN_V5_1_TRAINING_PROGRESS_REPORT.md)
 and machine-local `local/study-v5-1/training_t2_staging_progress.json`.
 The original T2 stop record remains historical evidence.
