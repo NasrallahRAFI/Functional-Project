@@ -14,7 +14,7 @@ Membership SHA-256: `81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768ee
 | T0 | PASS | Plan copied and hashed in `STUDY.md`; run IDs and schema recorded. |
 | T1 | PASS | Model, config loader, trainer, keyed data loader, runner and tests. Model and selection unit checks: 12 passed. |
 | T2 | PASS | Allow-listed package staged locally; 15 manifest entries, all source and staged-byte hashes verified. Code snapshot is pinned to commit `116b92f713a29e6af1d5c9b365f01da281c0777a`; nine private Drive chunks were replaced from these staged parts and their sizes match the local parts manifest. Per-part and archive hashes still require Colab reassembly verification. |
-| T3 | NOT_RUN | Colab CPU preflight has not run. |
+| T3 | FAIL (first attempt) | Colab Step 3 rejected extra files under `package/code`; Step 2 had extracted `code.zip` inside the integrity-checked package. The notebook now removes that stale extraction and unpacks source to `/content/work/code`. Rerun Steps 2–3 to close T3. |
 | T4 local | PASS | Repeat and resume smokes described below; A0/D4/WIDE timings measured on the local Windows CPU. |
 | T4 Colab | NOT_RUN | Requires a Colab CPU runtime. |
 | T5–T8 | NOT_RUN | No full run or candidate selection has started. |
@@ -45,8 +45,8 @@ The A0, D4 and WIDE parameter counts matched their fixed values. The data loader
 
 | Gate | State | Evidence / outstanding work |
 |---|---|---|
-| TR-I1 | PASS local | All 15 manifest entries match source and staged bytes. Drive chunk hashes must still be checked after Colab copy/reassembly. |
-| TR-I2 | PASS staged package | Forbidden paths were rejected in staged files and code archive. Colab work directory scan remains pending. |
+| TR-I1 | FAIL (first Colab preflight) | `_verify_package` found unrecorded extracted code under `package/code`. The staged archive itself reassembled in the prior cells; rerun package verification after the corrected sibling extraction. |
+| TR-I2 | NOT_RUN | The preflight stopped at `_verify_package` before the Colab work-directory forbidden-path scan. |
 | TR-M1 | PASS local | Train/validation manifests match P5 cache indexes; P4 IDs/weights match train rows; normalizer is P5 train-fitted. Colab repeat remains pending. |
 | TR-W | PASS local | Nonnegative P4 weights; class sums 0.6500000016 and 0.3500000001. |
 | TR-N1 | PASS | All three architectures assert exact parameter counts; 8 unit tests passed. |
@@ -57,4 +57,4 @@ The A0, D4 and WIDE parameter counts matched their fixed values. The data loader
 | TR-F | NOT_RUN | No selected checkpoint exists. |
 | TR-T | PASS to date | No test/OOD inputs were accessed; threshold stage remains NOT_RUN. |
 
-Next required action is Colab T3: reassemble the private Drive parts, verify their per-part hashes and the original package SHA-256, extract the package to `/content/work`, and run the package preflight. No full training run is authorized to start before T3 passes.
+Next required action is to refresh the Colab notebook from Drive, rerun Step 2 so it removes the stale `package/code` folder and extracts to `/content/work/code`, then rerun Step 3. T3 must pass before T4 or any full training run starts.
