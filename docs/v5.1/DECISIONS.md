@@ -25,6 +25,12 @@ decisions O1/O2/O3/O5 retain their plan defaults until recorded.
 
 The plan, its hash, and the reserved run-ID pattern are recorded in `STUDY.md`.
 
+## O-T1a — Basic candidate and frontend export
+
+**Date:** 2026-11-28
+**Decision:** The owner requested two notebook paths: one basic CNN run first, or the full frozen optimization, with a downloadable local artifact for frontend use and a threshold included.
+**Scope:** `BASIC` runs the fixed C0/A0 configuration at seed 42 only. `FULL` executes the existing O-T1 Stage 1, conditional COMB, and Stage 2 schedule without changing its run cap or selection rule. Either completed path may export its eligible checkpoint, P5 normalizer, frontend configuration, code snapshot, and a raw-logit threshold chosen by maximum clip-level F1 over frozen validation predictions, with exact ties resolved toward the higher threshold. The threshold is explicitly provisional because validation is reused for model selection and does not certify live false-alarm performance. Local candidate download is authorized. Test/OOD access, runtime activation, and replacement of the currently active frontend are not included in this amendment.
+
 
 ## O0-A1 — deterministic OSQP precision amendment
 

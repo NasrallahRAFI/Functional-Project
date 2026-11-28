@@ -8,10 +8,7 @@ authorized the separate training plan O-T1. Its scope is limited to training
 on frozen corpus-007/split-008 train rows, scoring on validation rows, and
 selecting one candidate as specified in
 [`CNN_V5_1_TRAINING_OPTIMIZATION.md`](docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION.md).
-Training execution remains gated by the T0–T4 stages in the latest Colab plan. Test/OOD access, threshold
-selection or replay, runtime activation, local recording, downloads,
-preparation reruns, M1 mining, and held-out evaluation remain unauthorized.
-V4 runtime selection remains active and unchanged.
+Training execution remains gated by the T0–T4 stages in the latest Colab plan. Test/OOD access, stream replay, runtime activation, local recording, preparation reruns, M1 mining, and held-out evaluation remain unauthorized. O-T1a narrowly authorizes a provisional validation-F1 threshold in the frontend candidate bundle and downloading that bundle locally. V4 runtime selection remains active and unchanged.
 
 O-T1 training plan SHA-256:
 `0544ecb1219d3b18f41c35624aab1e8e0449d13423105f9c1d4a5c6c457a9057`
@@ -21,6 +18,8 @@ Stage-2 finalists. Maximum 13 full runs. Config schema:
 `config/training_v51.schema.json`.
 
 Latest owner-supplied Colab implementation plan copied on 2026-11-28 to `docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION_COLAB.md`; SHA-256: `08db1b25f034baf91c8d0382735d507a995c4ffe56b1c9adf59712a58c095e93`. It authorizes the same train/validation-only scope with the updated operational rules in that document.
+
+The owner’s O-T1a amendment (2026-11-28) adds a `BASIC` C0/A0-only notebook path and a `FULL` frozen optimization path. Either path may export a local frontend candidate with a provisional validation-F1 threshold. It does not activate or replace the current frontend.
 
 Training implementation status: T0 PASS; T1 PASS (12 model and selection
 unit checks). T2 PASS locally; the 15-member package and code archive from
