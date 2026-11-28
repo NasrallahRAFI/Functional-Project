@@ -15,6 +15,16 @@ local recording, downloads, V4 changes, or test evaluation.
 The exact approved documents are copied under `docs/v5.1/`. Later owner
 decisions O1/O2/O3/O5 retain their plan defaults until recorded.
 
+## O-T1 — CNN V5.1 training and optimization authorization
+
+**Date:** 2026-11-28
+**Decision:** The owner explicitly authorized the CNN V5.1 Training and Optimization plan in writing in the Codex conversation, including its loss, `L_bal` monitor, draw-based epoch, Stage 1 grid, 13-run cap, and Colab CPU platform.
+**Scope:** Train on frozen corpus-007/split-008 train rows, score on validation rows, and select one candidate under the plan. Test/OOD access, threshold selection, replay, activation, recording, downloads, preparation reruns, M1 mining, and frozen artifact changes remain unauthorized.
+**Plan:** `CNN_V5_1_TRAINING_OPTIMIZATION.md`, SHA-256 `0544ecb1219d3b18f41c35624aab1e8e0449d13423105f9c1d4a5c6c457a9057`.
+**T2/T3:** The owner authorized the specified grid and Colab platform. Free versus paid Colab tier remains unspecified and must be resolved before Colab execution. T4b runtime-budget confirmation remains a mandatory owner gate before full training.
+
+The plan, its hash, and the reserved run-ID pattern are recorded in `STUDY.md`.
+
 
 ## O0-A1 — deterministic OSQP precision amendment
 

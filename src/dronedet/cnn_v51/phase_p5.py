@@ -494,7 +494,9 @@ def augment_power(power: np.ndarray, *, row: dict[str, Any], epoch: int, draw_in
                   donor_row: dict[str, Any] | None = None,
                   base_crop_frame: int | None = None, donor_crop_frame: int | None = None,
                   base_band_power: float | None = None, donor_band_power: float | None = None,
-                  noise_template: np.ndarray | None = None) -> dict[str, Any]:
+                  noise_template: np.ndarray | None = None,
+                  enable_a2: bool = True, enable_a1: bool = True,
+                  enable_a3: bool = True, enable_a4: bool = True) -> dict[str, Any]:
     """Apply A5/A2/A1/A3/A4 to a cached power crop; eval is strictly identity."""
     p = np.asarray(power, dtype=np.float32)
     if p.ndim != 2 or p.shape[0] != config.n_mels or p.shape[1] < config.n_win or not np.isfinite(p).all() or np.any(p < 0):
@@ -512,7 +514,7 @@ def augment_power(power: np.ndarray, *, row: dict[str, Any], epoch: int, draw_in
     label = int(row["label"])
     mix_p = .6 if label == 1 else .4
     mixed, mix_reason, donor_id = False, "probability_not_selected", None
-    do_mix = uniform("aug_mix_flag", _aug_key(epoch, draw_index, clip_id, "flag")) < mix_p
+    do_mix = enable_a2 and uniform("aug_mix_flag", _aug_key(epoch, draw_index, clip_id, "flag")) < mix_p
     if do_mix:
         if donor_power is None or donor_band_power is None or base_band_power is None:
             mix_reason = "no_eligible_donor_or_bound_band_power"
@@ -543,9 +545,10 @@ def augment_power(power: np.ndarray, *, row: dict[str, Any], epoch: int, draw_in
             base_scale = target_donor_band * 10 ** (snr / 10.) / float(base_band_power)
             x = x * np.float32(base_scale) + gained_donor
             mixed, mix_reason, donor_id = True, "mixed", str((donor_row or {}).get("clip_id", row.get("donor_clip_id", "selected")))
-    gain_db = uniform_range("aug_gain", _aug_key(epoch, draw_index, clip_id, "db"), -36., 6.)
+    gain_db = (uniform_range("aug_gain", _aug_key(epoch, draw_index, clip_id, "db"), -36., 6.)
+               if enable_a1 else 0.0)
     x *= np.float32(10 ** (gain_db / 10.))
-    response = uniform("aug_response_flag", _aug_key(epoch, draw_index, clip_id, "flag")) < .5
+    response = enable_a3 and uniform("aug_response_flag", _aug_key(epoch, draw_index, clip_id, "flag")) < .5
     hp, lp, tilt, ripple = 0., 0., 0., np.zeros(3, dtype=np.float64)
     if response:
         hp = uniform_range("aug_hp", _aug_key(epoch, draw_index, clip_id, "hz"), 0., 300.)
@@ -559,7 +562,7 @@ def augment_power(power: np.ndarray, *, row: dict[str, Any], epoch: int, draw_in
         scale = response_curve * np.power(10., (tilt_curve + ripple_curve) / 10.)
         x *= scale.astype(np.float32)[:, None]
     floor_added, floor_db = False, None
-    if noise_template is not None and uniform("aug_floor_flag", _aug_key(epoch, draw_index, clip_id, "flag")) < .5:
+    if enable_a4 and noise_template is not None and uniform("aug_floor_flag", _aug_key(epoch, draw_index, clip_id, "flag")) < .5:
         template = np.asarray(noise_template, dtype=np.float32)
         if template.shape != (config.n_mels,) or not np.isfinite(template).all() or np.any(template < 0):
             raise ValueError("noise template has invalid shape or values")

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://designs-of-desire.invalid/schemas/training-v51.schema.json",
+  "title": "CNN V5.1 training run configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id", "config_id", "stage", "seed", "architecture", "channels",
+    "dropout", "learning_rate", "augmentation", "draws_per_epoch",
+    "batch_size", "max_epochs", "early_stop_patience", "monitor",
+    "optimizer", "sampler", "device", "precision"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^cnn-v51-006-[a-z0-9-]+-s(42|43|44)$"
+    },
+    "config_id": {
+      "enum": ["c0", "d4", "wide", "do5", "lr3", "noaug", "comb"]
+    },
+    "stage": {"enum": ["stage1", "stage1b", "stage2", "smoke"]},
+    "seed": {"enum": [42, 43, 44]},
+    "architecture": {"enum": ["A0", "D4", "WIDE"]},
+    "channels": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1},
+      "minItems": 3,
+      "maxItems": 4
+    },
+    "pool_after_blocks": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 1, "maximum": 3}
+    },
+    "dropout": {"enum": [0.3, 0.5]},
+    "learning_rate": {"enum": [0.001, 0.0003]},
+    "augmentation": {"enum": ["full_a1_a5", "a5_crop_only"]},
+    "draws_per_epoch": {"type": "integer", "const": 12406},
+    "batch_size": {"type": "integer", "const": 64},
+    "max_epochs": {"type": "integer", "const": 100},
+    "early_stop_patience": {"type": "integer", "const": 8},
+    "monitor": {"type": "string", "const": "L_bal"},
+    "optimizer": {"type": "string", "const": "AdamW"},
+    "weight_decay": {"type": "number", "const": 0.01},
+    "betas": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "number", "const": 0.9},
+        {"type": "number", "const": 0.999}
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "eps": {"type": "number", "const": 1e-8},
+    "sampler": {"type": "string", "const": "contract_categorical_p4_weighted_replacement"},
+    "sampler_row_order": {"type": "string", "const": "ascending_clip_id"},
+    "sampler_key": {"type": "array", "prefixItems": [{"const": "epoch"}, {"const": "draw_index"}], "minItems": 2, "maxItems": 2},
+    "device": {"type": "string", "const": "cpu"},
+    "precision": {"type": "string", "const": "float32"},
+    "torch_threads": {"type": "integer", "const": 1},
+    "deterministic_algorithms": {"type": "boolean", "const": true},
+    "validation_window": {"type": "string", "const": "fixed_center_28_frames"},
+    "validation_augmentation": {"type": "boolean", "const": false},
+    "loss": {"type": "string", "const": "BCEWithLogitsLoss_mean"},
+    "pos_weight": {"type": ["null", "number"], "const": null},
+    "scheduler": {"type": "string", "const": "ReduceLROnPlateau"},
+    "scheduler_mode": {"type": "string", "const": "min"},
+    "scheduler_factor": {"type": "number", "const": 0.5},
+    "scheduler_patience": {"type": "integer", "const": 3},
+    "scheduler_threshold": {"type": "number", "const": 0.0001},
+    "expected_parameters": {"type": "integer", "enum": [23585, 60641, 93249]},
+    "components": {"type": "array", "items": {"enum": ["d4", "wide", "do5", "lr3"]}, "uniqueItems": true}
+  }
+}
