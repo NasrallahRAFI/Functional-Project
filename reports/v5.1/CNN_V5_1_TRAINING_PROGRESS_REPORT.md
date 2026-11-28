@@ -1,0 +1,60 @@
+# CNN V5.1 Training Progress Report
+
+Date: 2026-11-28 (Africa/Casablanca)
+
+Plan: `docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION_COLAB.md`  
+Plan SHA-256: `08db1b25f034baf91c8d0382735d507a995c4ffe56b1c9adf59712a58c095e93`  
+Frozen identity: corpus-007 / split-008  
+Membership SHA-256: `81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768eed92fa`
+
+## Phase status
+
+| Phase | State | Evidence |
+|---|---|---|
+| T0 | PASS | Plan copied and hashed in `STUDY.md`; run IDs and schema recorded. |
+| T1 | PASS | Model, config loader, trainer, keyed data loader, runner and tests. Model and selection unit checks: 12 passed. |
+| T2 | PASS | Allow-listed package staged locally; 15 manifest entries, all source and staged-byte hashes verified. Code snapshot is pinned to commit `71fdf99a2fdc5f8915e8f52916bdea5e9c6572fa`. |
+| T3 | NOT_RUN | Colab CPU preflight has not run. |
+| T4 local | PASS | Repeat and resume smokes described below; A0/D4/WIDE timings measured on the local Windows CPU. |
+| T4 Colab | NOT_RUN | Requires a Colab CPU runtime. |
+| T5–T8 | NOT_RUN | No full run or candidate selection has started. |
+
+## Staged package
+
+The private Drive folder is [CNN_V5_1_TRAIN](https://drive.google.com/drive/folders/1H2p0DUVM7URLvWg4fW7WwmUv_C-27l2b). The `package/` subfolder contains nine transport chunks and `parts_manifest.json`. Drive lists every item as `shared: false` and `source_visibility_status: not_shared`. The runnable notebook is [train_cnn_v51_colab.ipynb](../../notebooks/train_cnn_v51_colab.ipynb).
+
+The original package archive SHA-256 is `341dc9293f4679a2d5cd62f99e40d934ed4995d6e1a6011edc8eac8b70d2229f`; size is 225,218,948 bytes. The package manifest SHA-256 is `95f431018458aa305a013fc4e887fa0472fc898c60e14529b6f95204d3c498c9`. It records 14 allowed data and preparation files plus `code.zip`. The archive contains no forbidden file paths. The Drive folder is private; the original `CNN_V5_1_P5` folder was not touched.
+
+Provenance resolution: the P5 summary supplies cache and normalizer hashes plus the exact train/validation CSV hashes. Its index rows bind each cached clip to its sample hash. The frozen split registry supplies the registered CSV paths, and P4's PASS summary supplies the fitted weight and reference hashes and their attempt paths. P7 binds the current plan, contract and membership but does not enumerate training data files. The staging script records these sources explicitly and cross-checks them; it does not glob for inputs or alter frozen files.
+
+## Local T4 smoke evidence
+
+Each smoke used seed 42, 512 weighted draws per epoch, two epochs, and the full deterministic augmentation path. The local environment used CPU only and one Torch thread.
+
+| Architecture | Parameters | Seconds/epoch (local) | Best-checkpoint SHA-256 |
+|---|---:|---:|---|
+| A0 | 23,585 | 15.998 (repeat 1); 13.883 (repeat 2); 15.302 (resumed) | `e24151e6d146547fd9bd28b466992f84f417720903bde689a968f389aa44b142` |
+| D4 | 60,641 | 14.034 | `943311b0cba01faa4cc405d9b969438d83360414e74c6604a18945cf7f031011` |
+| WIDE | 93,249 | 18.860 | `8989e65fcde24fda81b559f8305b9fdc691506607293a34e837cd0b96c62cecc` |
+
+The two independent A0 runs had identical best-checkpoint hashes and matching validation metrics. A third A0 run was intentionally interrupted after epoch 1, then resumed from `last.pt`; its final best checkpoint hash and metrics matched the uninterrupted run. Loaded final model, optimizer, scheduler, Torch RNG state and history were equal to the uninterrupted checkpoint payload. PyTorch's container bytes for the two `last.pt` files differed even though their loaded state was equal; best-checkpoint serialization is stable and byte-identical.
+
+The A0, D4 and WIDE parameter counts matched their fixed values. The data loader verified 12,406 train IDs and 2,443 validation IDs across manifests and cache indexes, P4 weights aligned in ascending clip-ID order, `.65/.35` class weight totals, finite `(1,64,28)` tensors, and repeatable keyed augmentation output. These local checks do not substitute for Colab's post-copy checks.
+
+## Gate ledger
+
+| Gate | State | Evidence / outstanding work |
+|---|---|---|
+| TR-I1 | PASS local | All 15 manifest entries match source and staged bytes. Drive chunk hashes must still be checked after Colab copy/reassembly. |
+| TR-I2 | PASS staged package | Forbidden paths were rejected in staged files and code archive. Colab work directory scan remains pending. |
+| TR-M1 | PASS local | Train/validation manifests match P5 cache indexes; P4 IDs/weights match train rows; normalizer is P5 train-fitted. Colab repeat remains pending. |
+| TR-W | PASS local | Nonnegative P4 weights; class sums 0.6500000016 and 0.3500000001. |
+| TR-N1 | PASS | All three architectures assert exact parameter counts; 8 unit tests passed. |
+| TR-A | PASS local | Fixed-key full-augmentation batches repeat exactly, are finite, and have the required tensor shape. |
+| TR-D | PASS local | Repeated A0 best checkpoint hashes match; resumed best checkpoint equals uninterrupted output and loaded last-state components compare equal. Colab smoke remains pending. |
+| TR-R | PASS for smoke runs only | Each completed smoke has finite metrics, `COMPLETE.json`, and restored best checkpoint. No full run exists yet. |
+| TR-S | NOT_RUN | Frozen selection rule awaits completed full runs. |
+| TR-F | NOT_RUN | No selected checkpoint exists. |
+| TR-T | PASS to date | No test/OOD inputs were accessed; threshold stage remains NOT_RUN. |
+
+Next required action is Colab T3: reassemble the private Drive parts, verify their per-part hashes and the original package SHA-256, extract the package to `/content/work`, and run the package preflight. No full training run is authorized to start before T3 passes.

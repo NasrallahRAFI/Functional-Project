@@ -20,17 +20,19 @@ Stage 1/1b, and `cnn-v51-006-<finalist>-s{43,44}` for at most three
 Stage-2 finalists. Maximum 13 full runs. Config schema:
 `config/training_v51.schema.json`.
 
-Latest owner-supplied Colab implementation plan copied on 2026-11-28 to `docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION_COLAB.md`; SHA-256: `08db1b25f034baf91c8d0382735d507a995c4ffe56b1c9adf59712a58c095e93`. It authorizes the same train/validation-only scope with the updated operational rules in that document. Existing T0/T1 work is retained. T2 is in progress: allow-listed data bytes are staged locally and hash-verified; code archive and Colab preflight remain pending, with no training started.
+Latest owner-supplied Colab implementation plan copied on 2026-11-28 to `docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION_COLAB.md`; SHA-256: `08db1b25f034baf91c8d0382735d507a995c4ffe56b1c9adf59712a58c095e93`. It authorizes the same train/validation-only scope with the updated operational rules in that document.
 
 Training implementation status: T0 PASS; T1 PASS (8 architecture/config
-and trainer primitive checks). T2 is IN_PROGRESS. The data-only package staging
-script verified and copied 14 allow-listed inputs to the machine-local package;
-TR-I1 source-to-copy hashes passed. P5/P7 omit CSV and P4 weight paths, so the
-script records the split registry and P4 PASS summary as explicit provenance
-links and cross-checks them against P5/P7. Code archive and full package validation
-remain pending; no Drive upload, Colab session, or training run has started.
-Progress evidence: `local/study-v5-1/training_t2_staging_progress.json`. The
-original stop record remains as historical evidence.
+and trainer primitive checks, commit `71fdf99`). T2 PASS locally; the 15-member
+package and code archive are hashed and staged in the private Drive folder.
+The P5/P7 records omit CSV and P4 weight paths; the stage manifest documents
+the split registry and P4 PASS summary as the explicit provenance links and
+cross-checks their hashes against P5/P7. Local T4 repeat and resume checks
+passed for A0; the A0/D4/WIDE smoke measurements are recorded. T3 and Colab T4
+remain NOT_RUN. No full training run has started. See
+[`CNN_V5_1_TRAINING_PROGRESS_REPORT.md`](reports/v5.1/CNN_V5_1_TRAINING_PROGRESS_REPORT.md)
+and machine-local `local/study-v5-1/training_t2_staging_progress.json`.
+The original T2 stop record remains historical evidence.
 
 The authoritative execution plan is
 [`DATA_PREPARATION_CNN_V5_1_FINAL.md`](docs/v5.1/DATA_PREPARATION_CNN_V5_1_FINAL.md).
