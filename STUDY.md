@@ -8,7 +8,7 @@ authorized the separate training plan O-T1. Its scope is limited to training
 on frozen corpus-007/split-008 train rows, scoring on validation rows, and
 selecting one candidate as specified in
 [`CNN_V5_1_TRAINING_OPTIMIZATION.md`](docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION.md).
-Training execution remains gated by T0–T4b. Test/OOD access, threshold
+Training execution remains gated by the T0–T4 stages in the latest Colab plan. Test/OOD access, threshold
 selection or replay, runtime activation, local recording, downloads,
 preparation reruns, M1 mining, and held-out evaluation remain unauthorized.
 V4 runtime selection remains active and unchanged.
@@ -22,14 +22,15 @@ Stage-2 finalists. Maximum 13 full runs. Config schema:
 
 Latest owner-supplied Colab implementation plan copied on 2026-11-28 to `docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION_COLAB.md`; SHA-256: `08db1b25f034baf91c8d0382735d507a995c4ffe56b1c9adf59712a58c095e93`. It authorizes the same train/validation-only scope with the updated operational rules in that document.
 
-Training implementation status: T0 PASS; T1 PASS (8 architecture/config
-and trainer primitive checks, commit `71fdf99`). T2 PASS locally; the 15-member
-package and code archive are hashed and staged in the private Drive folder.
+Training implementation status: T0 PASS; T1 PASS (12 model and selection
+unit checks). T2 PASS locally; the 15-member package and code archive from
+clean source commit `116b92f` are hashed and staged in the private Drive folder.
 The P5/P7 records omit CSV and P4 weight paths; the stage manifest documents
 the split registry and P4 PASS summary as the explicit provenance links and
 cross-checks their hashes against P5/P7. Local T4 repeat and resume checks
-passed for A0; the A0/D4/WIDE smoke measurements are recorded. T3 and Colab T4
-remain NOT_RUN. No full training run has started. See
+passed for A0; the A0/D4/WIDE smoke measurements are recorded. The notebook
+and current progress report are also in the private Drive reports folder. T3
+and Colab T4 remain NOT_RUN. No full training run has started. See
 [`CNN_V5_1_TRAINING_PROGRESS_REPORT.md`](reports/v5.1/CNN_V5_1_TRAINING_PROGRESS_REPORT.md)
 and machine-local `local/study-v5-1/training_t2_staging_progress.json`.
 The original T2 stop record remains historical evidence.
