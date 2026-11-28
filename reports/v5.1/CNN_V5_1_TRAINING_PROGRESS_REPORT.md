@@ -13,7 +13,7 @@ Membership SHA-256: `81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768ee
 |---|---|---|
 | T0 | PASS | Plan copied and hashed in `STUDY.md`; run IDs and schema recorded. |
 | T1 | PASS | Model, config loader, trainer, keyed data loader, runner and tests. Model and selection unit checks: 12 passed. |
-| T2 | PASS | Allow-listed package staged locally; 15 manifest entries, all source and staged-byte hashes verified. Code snapshot is pinned to commit `116b92f713a29e6af1d5c9b365f01da281c0777a`; all nine private Drive chunks and the updated parts manifest now match this package. |
+| T2 | PASS | Allow-listed package staged locally; 15 manifest entries, all source and staged-byte hashes verified. Code snapshot is pinned to commit `116b92f713a29e6af1d5c9b365f01da281c0777a`; nine private Drive chunks were replaced from these staged parts and their sizes match the local parts manifest. Per-part and archive hashes still require Colab reassembly verification. |
 | T3 | NOT_RUN | Colab CPU preflight has not run. |
 | T4 local | PASS | Repeat and resume smokes described below; A0/D4/WIDE timings measured on the local Windows CPU. |
 | T4 Colab | NOT_RUN | Requires a Colab CPU runtime. |
@@ -21,7 +21,7 @@ Membership SHA-256: `81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768ee
 
 ## Staged package
 
-The private Drive folder is [CNN_V5_1_TRAIN](https://drive.google.com/drive/folders/1H2p0DUVM7URLvWg4fW7WwmUv_C-27l2b). The `package/` subfolder contains nine transport chunks and `parts_manifest.json`. Drive lists every item as `shared: false` and `source_visibility_status: not_shared`. The runnable notebook is [train_cnn_v51_colab.ipynb](../../notebooks/train_cnn_v51_colab.ipynb).
+The private Drive folder is [CNN_V5_1_TRAIN](https://drive.google.com/drive/folders/1H2p0DUVM7URLvWg4fW7WwmUv_C-27l2b). The `package/` subfolder contains nine transport chunks and `parts_manifest.json`. Drive lists every item as `shared: false` and `source_visibility_status: not_shared`; uploaded part sizes match the local manifest, and Colab must verify content hashes after reassembly. The runnable notebook is [train_cnn_v51_colab.ipynb](../../notebooks/train_cnn_v51_colab.ipynb).
 
 The current package archive SHA-256 is `a1b049eba33aec3f3106301db2cec43196d5166b2a948a6d7b3988ee124f6927`; size is 225,221,396 bytes. The package manifest SHA-256 is `b97c70422070c9082aec8b6dea392a53b2fcb595330dd06b6dbe74c5b92323a0`. It records 14 allowed data and preparation files plus `code.zip`. The archive contains no forbidden file paths. The Drive folder is private; the original `CNN_V5_1_P5` folder was not touched.
 
