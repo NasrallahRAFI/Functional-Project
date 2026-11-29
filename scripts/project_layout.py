@@ -46,7 +46,10 @@ def check(base: Path) -> dict:
                 if sha(inside(record["root"]) / record["manifest"]) != record["manifest_sha256"]:
                     raise ValueError("release manifest checksum mismatch")
             if file.parent.name == "splits":
-                for entry in record["files"]:
+                # Older/failed split registrations may only carry immutable membership
+                # digests. Materialized splits declare a `files` index and each member
+                # is verified here.
+                for entry in record.get("files", []):
                     if sha(inside(record["root"]) / entry["path"]) != entry["sha256"]:
                         raise ValueError("split checksum mismatch")
             if file.parent.name == "deployments":

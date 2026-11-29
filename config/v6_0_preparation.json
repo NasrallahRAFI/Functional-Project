@@ -1,0 +1,61 @@
+{
+  "attempt_id": "v6-0-a007",
+  "cache_id": "cnn-v6-007",
+  "channel_policy": "channel_0",
+  "channels": 1,
+  "corpus_id": "corpus-014",
+  "dependencies": {
+    "librosa": "1.0.1",
+    "numpy": "2.5.3",
+    "python": "3.12.10",
+    "scipy": "1.18.1",
+    "soundfile": "0.14.0",
+    "soxr": "1.1.0"
+  },
+  "drop_incomplete_final_window": true,
+  "frontend": {
+    "amin": 1e-12,
+    "center": false,
+    "db_reference": 1.0,
+    "fmax": 7500,
+    "fmin": 50,
+    "hop_length": 256,
+    "mel_norm": "slaney",
+    "mel_scale": "htk",
+    "n_fft": 1024,
+    "n_mels": 64,
+    "power": 2,
+    "top_db": null,
+    "win_length": 1024,
+    "window": "hann"
+  },
+  "hop_samples": 7936,
+  "mechanical_thresholds": {
+    "clipped_fraction": 0.01,
+    "clipped_peak": 0.999,
+    "dc_abs_mean": 0.01,
+    "minimum_duration_seconds": 0.496,
+    "near_silent_dbfs": -80.0,
+    "partial_zero_fraction": 0.5
+  },
+  "resampler": "soxr",
+  "resampler_quality": "HQ",
+  "resource_profile": {
+    "device": "cpu",
+    "max_workers": 4,
+    "memory_limit_mb": 512,
+    "priority": "AboveNormal"
+  },
+  "sample_rate": 16000,
+  "schema_version": 1,
+  "seed": 20261129,
+  "source_snapshot_id": "cnn-project-r001",
+  "split_fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "split_id": "split-015",
+  "study_id": "study-v6-0",
+  "window_samples": 7936
+}
