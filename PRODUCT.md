@@ -46,6 +46,6 @@ The user requires this brand surface to follow the product lane “premium web p
 - Show uncertainty alongside point estimates.
 - Preserve reproducibility metadata and caveats.
 
-## V4 local acoustic monitor
+## Local acoustic monitor
 
-The owner uses the existing web monitor to capture microphone audio locally and inspect CNN V4.0 A0 seed-42 raw logits. One trained model has 23,585 parameters. The frontend currently applies a provisional client-side threshold of −3.00 with a two-of-three window majority, based only on one short ambient-only recording. Its label is not validated for field use; the detector service remains raw-score-only and test audio remains locked. The existing brand surface uses the Designs of Desire studio lane and the project's listed anti-references; this task changes model status and readout behavior.
+The owner runs the Windows launcher, grants microphone access, and inspects local CNN scores and a provisional drone/no-drone readout. The active local candidate is CNN V5.1 BASIC C0/A0, seed 42, with 23,585 parameters. The service returns raw logits; the browser applies a provisional −0.1326289773 raw-logit threshold and a two-of-three window vote. The threshold maximizes clip-level F1 on the frozen validation set, which was also used for model/checkpoint selection; this does not establish live false-alarm performance. The model is experimental, and test/OOD data remain locked. Audio processing and optional recordings remain local. The established brand surface uses the Designs of Desire studio lane and the project's listed anti-references.

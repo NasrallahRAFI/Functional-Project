@@ -12,31 +12,35 @@ const MEL_BANDS = 64;
 const MEL_HISTORY_SECONDS = 5;
 const MEL_FMIN = 50;
 const MEL_FMAX = 7500;
-const V4_CHECKPOINT = 'f4372da59644395c174514944aa6387901ed483f64c137fd1ae4e31c83092049';
-const PROVISIONAL_THRESHOLD = -3.0;
+const V51_CHECKPOINT = '17244edf2b78457307d9501088b2a09d256a81070566a307fbb23b69459107c5';
+const PROVISIONAL_THRESHOLD = -0.13262897729873657;
 const PROVISIONAL_VOTE_COUNT = 3;
 function isSelectedModel(m) {
   return m?.status === 'ready' && m.application_id === 'local-drone-detector'
-    && m.protocol_version === 2 && m.model_id === 'CNN_V4.0' && m.model_version === '4.0'
-    && m.stage === 'A0' && m.variant === 'depth_3' && m.seed === 42
-    && m.checkpoint_sha256 === V4_CHECKPOINT && m.parameter_count === 23585
+    && m.protocol_version === 2 && m.model_id === 'CNN_V5.1' && m.model_version === '5.1'
+    && m.stage === 'BASIC' && m.variant === 'A0' && m.seed === 42
+    && m.run_id === 'cnn-v51-006-c0-s42'
+    && m.checkpoint_sha256 === V51_CHECKPOINT && m.parameter_count === 23585
     && m.score_kind === 'raw_logit' && m.policy_id === 'raw-score-only-v1'
     && m.threshold === null && m.threshold_selected === false
+    && m.frontend_candidate_threshold === PROVISIONAL_THRESHOLD
+    && m.frontend_threshold_status === 'PROVISIONAL_VALIDATION_THRESHOLD'
     && m.smoothing_windows === 0
     && m.window_samples === 7936 && m.cadence_seconds === 0.496
-    && m.experimental_activation === true && m.test_access === false;
+    && m.validation_eligible === false && m.experimental_activation === true && m.test_access === false;
 }
 function updateModelUI(m) {
   state.selectedModel = m;
-  $('systemText').textContent = 'CNN V4.0 · PROVISIONAL';
-  $('activeModelLede').textContent = 'Live drone/no-drone labels use provisional logit −3.00 and a three-window majority, based on one short ambient recording.';
-  $('modelStampStatus').textContent = 'PROVISIONAL · AMBIENT-ONLY';
+  const threshold = Number(m.frontend_candidate_threshold).toFixed(3);
+  $('systemText').textContent = 'CNN V5.1 · CANDIDATE';
+  $('activeModelLede').textContent = `BASIC C0/A0 · provisional raw-logit threshold ${threshold} · two of three recent windows.`;
+  $('modelStampStatus').textContent = 'EXPERIMENTAL · PROVISIONAL';
   $('modelStampStatus').classList.add('experimental-status');
-  $('activeModelName').textContent = 'CNN V4.0 · A0';
-  $('activeModelDetails').textContent = 'Seed 42 · 23,585 parameters';
-  $('modelEvidenceActive').textContent = 'LIVE MODEL · V4.0 A0 · seed 42';
-  $('modelEvidenceStatus').textContent = 'Provisional client-side decision at logit −3.00. Ambient sample: 9.4 minutes; false-alarm rate is not established. Validation negatives crossed this threshold frequently. Raw logits are not probabilities; test remains locked.';
-  $('thresholdValue').textContent = '−3.00 · provisional';
+  $('activeModelName').textContent = 'CNN V5.1 · A0';
+  $('activeModelDetails').textContent = 'C0 · seed 42 · epoch 35 · 23,585 parameters';
+  $('modelEvidenceActive').textContent = 'BASIC CANDIDATE · V5.1 C0/A0 · seed 42';
+  $('modelEvidenceStatus').textContent = `Validation F1 threshold ${threshold} raw logit · F1 0.925, recall 0.932, false-positive rate 4.55% on validation clips. The validation set was reused for selection; live false-alarm performance is not established. No test/OOD data used.`;
+  $('thresholdValue').textContent = `${threshold} raw logit · provisional`;
   $('cadenceValue').textContent = `${m.cadence_seconds} sec · 2 of 3 windows`;
 }
 const state = {
@@ -280,12 +284,12 @@ function render(data, requestMs) {
     if (!provisionalDecision?.ready) {
       $('result').dataset.state = 'idle'; $('resultOverline').textContent = 'PROVISIONAL · WARMING UP';
       $('resultText').textContent = 'Checking recent windows';
-      $('resultNote').textContent = `${provisionalDecision?.votes || 0}/3 windows · logit threshold −3.00 · labels are provisional`;
+      $('resultNote').textContent = `${provisionalDecision?.votes || 0}/3 windows · raw-logit threshold ${PROVISIONAL_THRESHOLD.toFixed(3)} · provisional`;
     } else {
       $('result').dataset.state = provisionalDecision.drone ? 'drone' : 'clear';
       $('resultOverline').textContent = provisionalDecision.drone ? 'PROVISIONAL DRONE PATTERN' : 'PROVISIONAL NO-DRONE PATTERN';
       $('resultText').textContent = provisionalDecision.drone ? 'Drone detected · provisional' : 'No drone detected · provisional';
-      $('resultNote').textContent = `Raw logit ${score.toFixed(3)} · threshold −3.00 · 2 of 3 windows · not validated for field use`;
+      $('resultNote').textContent = `Raw logit ${score.toFixed(3)} · threshold ${PROVISIONAL_THRESHOLD.toFixed(3)} · 2 of 3 windows · provisional`;
     }
   } else if (data.status === 'warming_up' || data.status === 'buffering') {
     $('result').dataset.state = 'idle'; $('resultOverline').textContent = 'WARMING UP';
@@ -297,7 +301,7 @@ function render(data, requestMs) {
     $('result').dataset.state = data.drone ? 'drone' : 'clear';
     $('resultOverline').textContent = data.drone ? 'PATTERN ABOVE THRESHOLD' : 'NO DRONE PATTERN';
     $('resultText').textContent = data.drone ? 'Drone detected' : 'No drone detected';
-    $('resultNote').textContent = `Raw CNN score ${Number(data.score).toFixed(3)} · threshold ${Number(data.threshold).toFixed(3)} · three-window majority`;
+      $('resultNote').textContent = `Raw CNN score ${Number(data.score).toFixed(3)} · threshold ${Number(data.threshold).toFixed(3)} · three-window majority`;
     $('scoreValue').textContent = Number(data.score).toFixed(3);
   }
 }

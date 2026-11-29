@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a18">
-  <title>V4 acoustic monitor · Fieldnote</title>
-  <link rel="stylesheet" href="/live/styles.css?v=cnn-v4-live-mel-1">
+  <title>V5.1 acoustic monitor · Fieldnote</title>
+  <link rel="stylesheet" href="/live/styles.css?v=cnn-v51-live-mel-1">
 </head>
 <body>
   <main class="shell">
@@ -49,7 +49,7 @@
       </div>
       <div class="monitor-foot">
         <div class="score"><span>RAW CNN LOGIT</span><strong id="scoreValue">—</strong></div>
-        <div class="threshold"><span>PROVISIONAL THRESHOLD</span><strong id="thresholdValue">−3.00 · provisional</strong></div>
+        <div class="threshold"><span>RAW-LOGIT THRESHOLD</span><strong id="thresholdValue">Checking candidate…</strong></div>
         <div class="decision"><span>DECISION CADENCE</span><strong id="cadenceValue">0.496 sec · 2 of 3 windows</strong></div>
       </div>
       <div class="controls">
@@ -77,7 +77,7 @@
     </section>
 
     <footer class="footnote">
-      <div><p><strong>About this readout</strong><br>Drone/no-drone labels use a provisional −3.00 raw-logit threshold and a two-of-three window majority. The threshold comes from one 9.4-minute ambient-only recording; false-alarm performance is not established, and validation negatives often crossed it. Labels are provisional. Quiet input is standby.</p></div>
+      <div><p><strong>About this readout</strong><br>The local CNN V5.1 BASIC C0/A0 candidate compares raw logits with a provisional −0.133 validation-F1 threshold and shows a label after two of three recent windows. Validation was reused for checkpoint and threshold selection, so live false-alarm performance is not established. No test or out-of-distribution data was used. Quiet input remains standby.</p></div>
       <div><p><strong>Local by design</strong><br>Audio is captured through this computer’s microphone and processed by its local Python service. Sound from a phone or speakers must be audible to that microphone; headphone audio is not captured.</p></div>
       <div class="model-evidence" aria-label="Active model and validation status">
         <span class="evidence-note" id="modelEvidenceActive">Checking selected model…</span>
@@ -85,6 +85,6 @@
       </div>
     </footer>
   </main>
-  <script src="/live/app.js?v=cnn-v4-live-mel-1" defer></script>
+  <script src="/live/app.js?v=cnn-v51-live-mel-1" defer></script>
 </body>
 </html>

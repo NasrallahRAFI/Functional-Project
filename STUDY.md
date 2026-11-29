@@ -8,7 +8,7 @@ authorized the separate training plan O-T1. Its scope is limited to training
 on frozen corpus-007/split-008 train rows, scoring on validation rows, and
 selecting one candidate as specified in
 [`CNN_V5_1_TRAINING_OPTIMIZATION.md`](docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION.md).
-Training execution remains gated by the T0–T4 stages in the latest Colab plan. Test/OOD access, stream replay, runtime activation, local recording, preparation reruns, M1 mining, and held-out evaluation remain unauthorized. O-T1a narrowly authorizes a provisional validation-F1 threshold in the frontend candidate bundle and downloading that bundle locally. V4 runtime selection remains active and unchanged.
+Training execution followed the T0–T4 stages in the latest Colab plan. Test/OOD access, stream replay for model selection, local recording for model selection, preparation reruns, M1 mining, and held-out evaluation remain unauthorized. O-T1a authorizes a provisional validation-F1 threshold in the frontend candidate bundle and downloading it locally. On 2026-11-29 the owner directed local frontend use of BASIC C0/A0; this activates the candidate experimentally in the local monitor only. It does not authorize test/OOD access or a certified deployment claim.
 
 O-T1 training plan SHA-256:
 `0544ecb1219d3b18f41c35624aab1e8e0449d13423105f9c1d4a5c6c457a9057`
@@ -19,7 +19,7 @@ Stage-2 finalists. Maximum 13 full runs. Config schema:
 
 Latest owner-supplied Colab implementation plan copied on 2026-11-28 to `docs/v5.1/CNN_V5_1_TRAINING_OPTIMIZATION_COLAB.md`; SHA-256: `08db1b25f034baf91c8d0382735d507a995c4ffe56b1c9adf59712a58c095e93`. It authorizes the same train/validation-only scope with the updated operational rules in that document.
 
-The owner’s O-T1a amendment (2026-11-28) adds a `BASIC` C0/A0-only notebook path and a `FULL` frozen optimization path. Either path may export a local frontend candidate with a provisional validation-F1 threshold. It does not activate or replace the current frontend.
+The owner’s O-T1a amendment (2026-11-28) adds a `BASIC` C0/A0-only notebook path and a `FULL` frozen optimization path. Either path may export a local frontend candidate with a provisional validation-F1 threshold. O-T1b (2026-11-29, direct owner instruction “use it”) authorizes experimental local activation of the BASIC candidate on the existing monitor. The activation is recorded in `registry/runtime-selections/study-v5-1-basic-candidate.json`; the model bundle stays outside Git.
 
 Training implementation status: T0 PASS; T1 PASS (12 model and selection
 unit checks). T2 PASS locally; the 15-member package and code archive from
@@ -30,10 +30,15 @@ cross-checks their hashes against P5/P7. Local T4 repeat and resume checks
 passed for A0; the A0/D4/WIDE smoke measurements are recorded. The notebook
 and current progress report are also in the private Drive reports folder.
 Colab T3 and T4 now pass. T4 repeat/resume hashes match and timings are in the
-private Drive record. The owner has started BASIC C0/A0 (`cnn-v51-006-c0-s42`);
-its `last.pt` is present, but the run has not yet produced `COMPLETE.json` or
-final metrics. FULL optimization remains available after the basic candidate
-is produced. See
+private Drive record. BASIC C0/A0 (`cnn-v51-006-c0-s42`) completed PASS in 43
+epochs; best epoch 35, ROC-AUC 0.98362, average precision 0.97578 and 304.10
+seconds per epoch. Its candidate bundle is installed privately under
+`../../local/study-v5-1/frontend-candidates/cnn-v51-006-c0-s42` and selected by
+the local monitor. The client-side raw-logit threshold is −0.1326289773,
+selected by clip-level validation F1 (0.92458); it remains provisional because
+validation was reused and does not establish streaming false-alarm performance.
+The candidate is experimental; no test/OOD data were accessed. FULL optimization
+has not run. See
 [`CNN_V5_1_TRAINING_PROGRESS_REPORT.md`](reports/v5.1/CNN_V5_1_TRAINING_PROGRESS_REPORT.md)
 and machine-local `local/study-v5-1/training_t2_staging_progress.json`.
 The original T2 stop record remains historical evidence.

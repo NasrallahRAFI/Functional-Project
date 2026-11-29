@@ -54,6 +54,10 @@ class LoadedDetector:
     validation_guard_failures: tuple[str, ...] = ()
     test_access: bool = False
     policy_id: str = "threshold-majority-v1"
+    frontend_candidate_threshold: float | None = None
+    frontend_threshold_status: str | None = None
+    candidate_archive_sha256: str | None = None
+    frontend_hash: str | None = None
 
     def score_window(self, window: np.ndarray) -> float:
         audio = np.asarray(window, dtype=np.float32)
@@ -72,7 +76,7 @@ class LoadedDetector:
         return float(output.item())
 
     def health_metadata(self) -> dict:
-        return {
+        metadata = {
             "model_id": self.model_id,
             "model_version": self.model_version,
             "stage": self.stage,
@@ -96,8 +100,20 @@ class LoadedDetector:
             ),
             "parameter_count": sum(p.numel() for p in self.model.parameters()),
             "threshold_selected": self.threshold is not None,
-            "run_id": "cnn_a0_seed42" if self.model_id == "CNN_V4.0" else None,
+            "run_id": (
+                "cnn_a0_seed42" if self.model_id == "CNN_V4.0"
+                else "cnn-v51-006-c0-s42" if self.model_id == "CNN_V5.1"
+                else None
+            ),
         }
+        if self.frontend_candidate_threshold is not None:
+            metadata.update({
+                "frontend_candidate_threshold": self.frontend_candidate_threshold,
+                "frontend_threshold_status": self.frontend_threshold_status,
+                "candidate_archive_sha256": self.candidate_archive_sha256,
+                "frontend_hash": self.frontend_hash,
+            })
+        return metadata
 
 
 def load_detector(project_root: str | Path, manifest_path: str | Path | None = None) -> LoadedDetector:
@@ -105,6 +121,8 @@ def load_detector(project_root: str | Path, manifest_path: str | Path | None = N
     root = Path(project_root).resolve()
     manifest_file = Path(manifest_path) if manifest_path else root / "config/live_detector.json"
     manifest = _json(manifest_file)
+    if manifest.get("model_id") == "CNN_V5.1":
+        return _load_v51(root, manifest)
     if manifest.get("model_id") == "CNN_V4.0":
         return _load_v4(root, manifest_file, manifest)
     model_id = manifest.get("model_id")
@@ -228,6 +246,108 @@ def load_detector(project_root: str | Path, manifest_path: str | Path | None = N
         experimental_activation=bool(manifest.get("experimental_activation", False)),
         validation_guard_failures=tuple(manifest.get("validation_guard_failures", [])),
         test_access=bool(manifest.get("test_access", False)),
+    )
+    detector.score_window(np.zeros(config.win_samples, dtype=np.float32))
+    return detector
+
+
+def _load_v51(root: Path, selection: dict) -> LoadedDetector:
+    """Load the private, hash-bound BASIC candidate for the local V5.1 monitor."""
+    import yaml
+
+    from .cnn_v51.model import V51CNN
+    from .workspace import workspace_base
+
+    base = workspace_base(root)
+    if base is None or root != base / "workspaces/study-v5-1":
+        raise ValueError("CNN V5.1 requires its registered study workspace")
+    if (selection.get("schema_version") != 1
+            or selection.get("model_version") != "5.1"
+            or selection.get("stage") != "BASIC"
+            or selection.get("variant") != "A0"
+            or selection.get("seed") != 42
+            or selection.get("policy_id") != "raw-score-only-v1"
+            or selection.get("threshold") is not None
+            or selection.get("test_access") is not False
+            or selection.get("experimental_activation") is not True):
+        raise ValueError("CNN V5.1 selection must remain provisional and raw-score-only")
+
+    candidate_root = (base / str(selection.get("candidate_path", ""))).resolve()
+    allowed_root = (base / "local/study-v5-1/frontend-candidates").resolve()
+    if not candidate_root.is_relative_to(allowed_root) or not candidate_root.is_dir():
+        raise ValueError("CNN V5.1 candidate must be installed under the private local candidate directory")
+
+    metadata = _json(candidate_root / "metadata.json")
+    threshold_record = _json(candidate_root / "threshold.json")
+    checkpoint = candidate_root / "best.pt"
+    archive = candidate_root / "candidate_bundle.zip"
+    code_archive = candidate_root / "code.zip"
+    digests = {
+        "checkpoint": _sha256(checkpoint),
+        "candidate_archive": _sha256(archive),
+        "code_archive": _sha256(code_archive),
+    }
+    if (digests["checkpoint"] != metadata.get("checkpoint_sha256")
+            or digests["checkpoint"] != selection.get("checkpoint_sha256")
+            or digests["candidate_archive"] != selection.get("candidate_archive_sha256")
+            or digests["code_archive"] != selection.get("code_archive_sha256")):
+        raise ValueError("CNN V5.1 candidate or source archive checksum mismatch")
+    if (metadata.get("run_id") != "cnn-v51-006-c0-s42"
+            or metadata.get("config_id") != "c0"
+            or metadata.get("architecture") != "A0"
+            or metadata.get("seed") != 42
+            or metadata.get("parameter_count") != 23585
+            or metadata.get("runtime_activation") != "not performed"
+            or metadata.get("code_source_commit") != selection.get("code_source_commit")):
+        raise ValueError("CNN V5.1 bundle identity does not match the selected BASIC run")
+    candidate_threshold = float(metadata["threshold"]["threshold"])
+    if (threshold_record.get("threshold") != candidate_threshold
+            or threshold_record.get("status") != "PROVISIONAL_VALIDATION_THRESHOLD"
+            or candidate_threshold != selection.get("frontend_candidate_threshold")):
+        raise ValueError("CNN V5.1 provisional frontend threshold differs from its bundle")
+
+    frontend_path = candidate_root / "v51.yaml"
+    frontend_raw = yaml.safe_load(frontend_path.read_text(encoding="utf-8"))
+    if not isinstance(frontend_raw, dict):
+        raise ValueError("CNN V5.1 frontend configuration is invalid")
+    from .config import config_from_mapping
+
+    config = config_from_mapping({
+        "frontend": frontend_raw["frontend"],
+        "decision": frontend_raw.get("decision", {}),
+    })
+    if (config.sr, config.n_mels, config.n_win, config.win_samples) != (16000, 64, 28, 7936):
+        raise ValueError("CNN V5.1 frontend dimensions differ from the trained input contract")
+
+    normalizer = _json(candidate_root / "normalizer.json")
+    stats = {key: np.asarray(normalizer[key], dtype=np.float32) for key in ("mean", "std")}
+    if (any(value.shape != (64,) or not np.isfinite(value).all() for value in stats.values())
+            or np.any(stats["std"] <= 0)):
+        raise ValueError("CNN V5.1 normalizer vectors are malformed")
+
+    torch.set_num_threads(1)
+    model = V51CNN("A0", dropout=float(metadata["dropout"]))
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    if not isinstance(payload, dict) or not isinstance(payload.get("model"), dict):
+        raise ValueError("CNN V5.1 checkpoint does not contain a model state")
+    model.load_state_dict(payload["model"], strict=True)
+    model.eval()
+    if sum(parameter.numel() for parameter in model.parameters()) != 23585:
+        raise ValueError("CNN V5.1 model parameter count changed")
+
+    frontend_digest = hashlib.sha256(
+        (_sha256(frontend_path) + _sha256(candidate_root / "normalizer.json")).encode("ascii")
+    ).hexdigest()
+    detector = LoadedDetector(
+        config=config, stats=stats, model=model, threshold=None, seed=42,
+        artifact=f"local/study-v5-1/frontend-candidates/{candidate_root.name}/best.pt",
+        artifact_sha256=digests["checkpoint"], model_id="CNN_V5.1", model_version="5.1",
+        stage="BASIC", variant="A0", validation_eligible=False,
+        experimental_activation=True, validation_guard_failures=(), test_access=False,
+        policy_id="raw-score-only-v1",
+        frontend_candidate_threshold=candidate_threshold,
+        frontend_threshold_status=str(threshold_record["status"]),
+        candidate_archive_sha256=digests["candidate_archive"], frontend_hash=frontend_digest,
     )
     detector.score_window(np.zeros(config.win_samples, dtype=np.float32))
     return detector

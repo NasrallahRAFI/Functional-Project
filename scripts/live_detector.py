@@ -244,7 +244,7 @@ class LiveState:
 CONFIG = STATS = MODEL = THRESHOLD = SEED = ARTIFACT = STATE = MODEL_INFO = None
 INSTANCE_ID = None
 RECORDINGS_DIR = ROOT / "runtime" / "recordings"
-SCORE_LOG_DIR = PROJECT / "local" / "reports" / "study-v4" / "ambient-score-logs"
+SCORE_LOG_DIR = PROJECT / "local" / "reports" / "study-v5-1" / "ambient-score-logs"
 SCORE_LOGS: dict[str, dict] = {}
 SCORE_LOG_LOCK = threading.Lock()
 
@@ -266,7 +266,7 @@ def start_score_log(session_id: str, owner_token: str, environment_label: str) -
     label = " ".join(environment_label.split())[:120] or "unspecified"
     SCORE_LOG_DIR.mkdir(parents=True, exist_ok=True)
     started = datetime.now(timezone.utc)
-    filename = f"ambient-v4-{started.strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:8]}.jsonl"
+    filename = f"ambient-v51-{started.strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:8]}.jsonl"
     destination = SCORE_LOG_DIR / filename
     record = {"path": destination, "owner_token": owner_token,
               "started_monotonic": time.monotonic(), "windows": 0}
@@ -279,6 +279,8 @@ def start_score_log(session_id: str, owner_token: str, environment_label: str) -
               "checkpoint_sha256": MODEL_INFO.get("checkpoint_sha256"),
               "statistics_sha256": MODEL_INFO.get("statistics_sha256"),
               "frontend_hash": MODEL_INFO.get("frontend_hash"),
+              "frontend_candidate_threshold": MODEL_INFO.get("frontend_candidate_threshold"),
+              "frontend_threshold_status": MODEL_INFO.get("frontend_threshold_status"),
               "threshold_selected": False, "threshold": None,
               "smoothing_windows_for_candidate_replay": CONFIG.smoothing_windows,
               "cadence_seconds": MODEL_INFO.get("cadence_seconds"),
@@ -487,7 +489,7 @@ class Handler(SimpleHTTPRequestHandler):
                     if payload.get("confirmed_ambient_only") is not True:
                         raise ValueError("Confirm that this session has no drone present.")
                     if payload.get("threshold_selected") is not False:
-                        raise ValueError("Ambient collection only supports the pending-threshold V4 score monitor.")
+                        raise ValueError("Ambient collection requires the raw-score-only local detector.")
                     label = str(payload.get("environment_label", ""))
                     if len(label) > 120:
                         raise ValueError("Environment label must be 120 characters or fewer.")

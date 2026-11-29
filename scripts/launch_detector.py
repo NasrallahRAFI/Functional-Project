@@ -100,9 +100,11 @@ def is_ours(value: dict | None) -> bool:
                 and value.get("model_version") == EXPECTED_MODEL["model_version"]
                 and value.get("variant") == EXPECTED_MODEL["variant"]
                 and value.get("seed") == EXPECTED_MODEL["seed"]
-                and value.get("checkpoint_sha256") == EXPECTED_MODEL["model_sha256"]
+                and value.get("checkpoint_sha256") == EXPECTED_MODEL.get("checkpoint_sha256", EXPECTED_MODEL.get("model_sha256"))
                 and frontend_matches(value)
                 and value.get("threshold") == EXPECTED_MODEL["threshold"]
+                and value.get("frontend_candidate_threshold") == EXPECTED_MODEL.get("frontend_candidate_threshold")
+                and value.get("frontend_threshold_status") == EXPECTED_MODEL.get("frontend_threshold_status")
                 and value.get("score_kind") == "raw_logit"
                 and value.get("policy_id") == EXPECTED_MODEL["policy_id"]
                 and value.get("stage", EXPECTED_MODEL.get("stage")) == EXPECTED_MODEL.get("stage", value.get("stage"))
@@ -135,9 +137,9 @@ def main() -> int:
         if not is_ours(existing):
             same_cnn = (existing.get("application_id") == "local-drone-detector"
                         and existing.get("model_id") == EXPECTED_MODEL["model_id"]
-                        and existing.get("checkpoint_sha256") == EXPECTED_MODEL["model_sha256"])
+                        and existing.get("checkpoint_sha256") == EXPECTED_MODEL.get("checkpoint_sha256", EXPECTED_MODEL.get("model_sha256")))
             if same_cnn and existing.get("frontend_sha256") != EXPECTED_FRONTEND_SHA256:
-                print("A V4 service with a different or unverifiable frontend build is already running on port 8766. Close that service, then run start_detector.bat again.", file=sys.stderr)
+                print("A local detector service with a different or unverifiable frontend build is already running on port 8766. Close that service, then run start_detector.bat again.", file=sys.stderr)
             else:
                 print("Port 8766 is serving another application or CNN build. Close it and retry.", file=sys.stderr)
             return 2
