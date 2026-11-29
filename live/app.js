@@ -271,37 +271,42 @@ function render(data, requestMs) {
   const provisionalDecision = consumeProvisionalDecision(data);
   if (data.recovered) {
     $('result').dataset.state = 'idle'; $('resultOverline').textContent = 'AUDIO RESET';
-    $('resultText').textContent = 'Rebuilding recent windows';
-    $('resultNote').textContent = 'A capture gap was detected. The provisional vote was reset; fresh audio is needed.';
+    $('resultText').textContent = 'No drone detected';
+    $('resultNote').textContent = 'A capture gap reset the provisional vote. Waiting for fresh audio before a drone can be detected.';
   }
   if (data.status === 'standby') {
-    $('result').dataset.state = 'idle'; $('resultOverline').textContent = data.reason === 'quiet' ? 'LOW INPUT LEVEL' : 'LISTENING';
-    $('resultText').textContent = 'Standing by'; $('resultNote').textContent = 'No label during quiet input; it is not counted as a no-drone vote.';
+    $('result').dataset.state = 'clear'; $('resultOverline').textContent = 'PROVISIONAL NO-DRONE STATUS';
+    $('resultText').textContent = 'No drone detected';
+    $('resultNote').textContent = data.reason === 'quiet'
+      ? 'Quiet input is not scored. The readout stays at no drone detected until a provisional two-of-three drone vote is reached.'
+      : 'No drone pattern has reached the provisional two-of-three vote.';
     $('scoreValue').textContent = '—';
   } else if (data.status === 'score_only') {
     const score = Number(data.raw_score);
     $('scoreValue').textContent = score.toFixed(3);
     if (!provisionalDecision?.ready) {
-      $('result').dataset.state = 'idle'; $('resultOverline').textContent = 'PROVISIONAL · WARMING UP';
-      $('resultText').textContent = 'Checking recent windows';
-      $('resultNote').textContent = `${provisionalDecision?.votes || 0}/3 windows · raw-logit threshold ${PROVISIONAL_THRESHOLD.toFixed(3)} · provisional`;
+      $('result').dataset.state = 'clear'; $('resultOverline').textContent = 'PROVISIONAL NO-DRONE STATUS';
+      $('resultText').textContent = 'No drone detected';
+      $('resultNote').textContent = `${provisionalDecision?.votes || 0}/3 windows checked · waiting for a two-of-three drone vote · raw-logit threshold ${PROVISIONAL_THRESHOLD.toFixed(3)}`;
     } else {
       $('result').dataset.state = provisionalDecision.drone ? 'drone' : 'clear';
       $('resultOverline').textContent = provisionalDecision.drone ? 'PROVISIONAL DRONE PATTERN' : 'PROVISIONAL NO-DRONE PATTERN';
-      $('resultText').textContent = provisionalDecision.drone ? 'Drone detected · provisional' : 'No drone detected · provisional';
+      $('resultText').textContent = provisionalDecision.drone ? 'Drone detected' : 'No drone detected';
       $('resultNote').textContent = `Raw logit ${score.toFixed(3)} · threshold ${PROVISIONAL_THRESHOLD.toFixed(3)} · 2 of 3 windows · provisional`;
     }
   } else if (data.status === 'warming_up' || data.status === 'buffering') {
-    $('result').dataset.state = 'idle'; $('resultOverline').textContent = 'WARMING UP';
+    $('result').dataset.state = 'clear'; $('resultOverline').textContent = 'PROVISIONAL NO-DRONE STATUS';
     resetProvisionalVotes();
-    $('resultText').textContent = 'Checking recent windows';
-    $('resultNote').textContent = data.status === 'buffering' ? 'Building a fresh contiguous audio window.' : 'Rebuilding fresh audio before the provisional vote.';
+    $('resultText').textContent = 'No drone detected';
+    $('resultNote').textContent = data.status === 'buffering'
+      ? 'Building a fresh audio window. The label changes if a provisional two-of-three drone vote is reached.'
+      : 'Fresh audio is needed before the provisional drone vote can resume.';
     $('scoreValue').textContent = Number.isFinite(data.raw_score) ? Number(data.raw_score).toFixed(3) : '—';
   } else if (data.status === 'scored') {
     $('result').dataset.state = data.drone ? 'drone' : 'clear';
-    $('resultOverline').textContent = data.drone ? 'PATTERN ABOVE THRESHOLD' : 'NO DRONE PATTERN';
+    $('resultOverline').textContent = data.drone ? 'PROVISIONAL DRONE PATTERN' : 'PROVISIONAL NO-DRONE PATTERN';
     $('resultText').textContent = data.drone ? 'Drone detected' : 'No drone detected';
-      $('resultNote').textContent = `Raw CNN score ${Number(data.score).toFixed(3)} · threshold ${Number(data.threshold).toFixed(3)} · three-window majority`;
+    $('resultNote').textContent = `Raw CNN score ${Number(data.score).toFixed(3)} · threshold ${Number(data.threshold).toFixed(3)} · provisional vote`;
     $('scoreValue').textContent = Number(data.score).toFixed(3);
   }
 }
@@ -351,8 +356,9 @@ function resetCapture(reason) {
   state.samplesSourceFrame = null;
   state.expectedSourceFrame = null;
   state.gapPending = true;
-  $('result').dataset.state = 'idle'; $('resultOverline').textContent = 'AUDIO RESET';
-  $('resultText').textContent = 'Rebuilding recent window'; $('resultNote').textContent = reason;
+  $('result').dataset.state = 'clear'; $('resultOverline').textContent = 'PROVISIONAL NO-DRONE STATUS';
+  $('resultText').textContent = 'No drone detected';
+  $('resultNote').textContent = `${reason} Waiting for fresh audio before a drone can be detected.`;
 }
 function checkCaptureHealth(epoch) {
   if (!state.active || epoch !== state.epoch) return;
@@ -627,9 +633,9 @@ async function start() {
     state.lastAudioBlockAt = performance.now();
     state.captureWatchdog = setTimeout(() => checkCaptureHealth(epoch), 2500);
     $('micDot').classList.add('on'); $('micLabel').textContent = 'MICROPHONE LIVE'; $('latency').textContent = 'BUILDING FIRST DECISION';
-    $('sampleRate').textContent = `${state.sampleRate.toLocaleString()} Hz`; $('result').dataset.state = 'idle';
-    $('resultOverline').textContent = 'CAPTURING AUDIO'; $('resultText').textContent = 'Listening';
-    $('resultNote').textContent = 'Preparing the first 0.496-second window. Quiet input is shown as standby.';
+    $('sampleRate').textContent = `${state.sampleRate.toLocaleString()} Hz`; $('result').dataset.state = 'clear';
+    $('resultOverline').textContent = 'PROVISIONAL NO-DRONE STATUS'; $('resultText').textContent = 'No drone detected';
+    $('resultNote').textContent = 'Preparing the first 0.496-second window. The label changes after a provisional two-of-three drone vote.';
     $('startButton').querySelector('span:last-child').textContent = 'Monitoring'; $('stopButton').disabled = false;
     setMessage('Listening continuously. Audio is saved only when you press Record 10 seconds.');
   } catch (error) {
@@ -648,7 +654,7 @@ fetch('/api/health', { cache: 'no-store' }).then((r) => r.ok ? r.json() : Promis
 window.addEventListener('resize', drawWave);
 window.addEventListener('pagehide', () => stop({ preserveMessage: true }));
 $('startButton').addEventListener('click', start);
-$('stopButton').addEventListener('click', () => { stop(); $('resultOverline').textContent = 'MONITOR STOPPED'; $('resultText').textContent = 'Standing by'; $('resultNote').textContent = 'Start monitoring to analyze nearby sound.'; $('latency').textContent = 'WAITING FOR AUDIO'; });
+$('stopButton').addEventListener('click', () => { stop(); $('result').dataset.state = 'clear'; $('resultOverline').textContent = 'MONITOR STOPPED'; $('resultText').textContent = 'No drone detected'; $('resultNote').textContent = 'Monitoring stopped. Start monitoring to analyze nearby sound.'; $('latency').textContent = 'WAITING FOR AUDIO'; });
 $('recordButton').addEventListener('click', toggleRecording);
 
 function updateAmbientControls() {

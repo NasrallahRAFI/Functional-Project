@@ -37,10 +37,10 @@
             <canvas id="melSpectrum" aria-label="Live microphone Mel spectrogram; relative energy across 64 bands over the last 3 seconds. Visualization only, separate from detector output."></canvas>
           </figure>
         </div>
-        <div class="result" id="result" data-state="idle" aria-live="polite" aria-atomic="true">
-          <span class="result-overline" id="resultOverline">READY WHEN YOU ARE</span>
-          <strong id="resultText">Standing by</strong>
-          <span class="result-note" id="resultNote">Start monitoring to analyze nearby sound.</span>
+        <div class="result" id="result" data-state="clear" aria-live="polite" aria-atomic="true">
+          <span class="result-overline" id="resultOverline">PROVISIONAL NO-DRONE STATUS</span>
+          <strong id="resultText">No drone detected</strong>
+          <span class="result-note" id="resultNote">Start monitoring to analyze nearby sound. The label changes if a provisional two-of-three drone vote is reached.</span>
         </div>
       </div>
       <div class="monitor-actions">
@@ -86,7 +86,7 @@
     </section>
 
     <footer class="footnote">
-      <p><strong>Experimental classification</strong> · The provisional label is not a validated alert. Audio is processed locally; no audio is saved unless you explicitly record a clip. Quiet input remains standby.</p>
+      <p><strong>Experimental classification</strong> · “No drone detected” means the provisional two-of-three drone vote has not been reached; quiet input is not scored. This is not a validated alert. Audio is processed locally; no audio is saved unless you explicitly record a clip.</p>
     </footer>
   </main>
   <script src="/live/app.js?v=cnn-v51-monitor-light-1" defer></script>
