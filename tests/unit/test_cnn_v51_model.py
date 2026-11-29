@@ -50,7 +50,7 @@ def test_trainer_restores_strict_best_state_and_tracks_epochs():
     features = torch.tensor([[-2.0], [-1.0], [1.0], [2.0]])
     labels = torch.tensor([0.0, 0.0, 1.0, 1.0])
     result = fit(
-        model, optimizer=optimizer,
+        model, device=torch.device("cpu"), optimizer=optimizer,
         train_batches_for_epoch=lambda _epoch: [(features, labels)],
         validation_batches=[(features, labels)], max_epochs=3, patience=8,
     )

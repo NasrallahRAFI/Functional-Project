@@ -6,6 +6,7 @@ import argparse
 import csv
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import time
@@ -65,13 +66,13 @@ def _append_resume(path: Path, record: dict) -> None:
         writer.writerow(record)
 
 
-def _validation_predictions(model, data: V51TrainingData) -> tuple[np.ndarray, np.ndarray]:
+def _validation_predictions(model, data: V51TrainingData, device: torch.device) -> tuple[np.ndarray, np.ndarray]:
     model.eval()
     logits, labels = [], []
     with torch.no_grad():
         offset = 0
         for features, truth in data.validation_batches():
-            logits.extend(model(features).cpu().numpy().astype(np.float64).tolist())
+            logits.extend(model(features.to(device)).cpu().numpy().astype(np.float64).tolist())
             labels.extend(truth.numpy().astype(np.int64).tolist())
             offset += len(truth)
     return np.asarray(logits, dtype=np.float64), np.asarray(labels, dtype=np.int64)
@@ -125,6 +126,15 @@ def run(package: Path, run_root: Path, config_id: str, *, seed: int,
     if interrupt_after_epoch is not None and (stage != "smoke" or interrupt_after_epoch != 1):
         raise ValueError("only the fixed after-epoch-1 smoke interruption is supported")
     package = package.resolve()
+    if os.environ.get("CUBLAS_WORKSPACE_CONFIG") != ":4096:8":
+        raise RuntimeError("CUBLAS_WORKSPACE_CONFIG must be set before torch import")
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA required")
+    device = torch.device("cuda")
+    gpu_name = torch.cuda.get_device_name(0)
+    identity = run_root.parent / "reports" / "gpu_identity.json"
+    if identity.exists() and json.loads(identity.read_text(encoding="utf-8"))["gpu_name"] != gpu_name:
+        raise RuntimeError("GPU model differs from cohort GPU")
     package_manifest = _verify_package(package)
     if (package_manifest.get("membership_sha256")
             != "81abc1824fec44b9744ec25caaadc3a064602897e3f7d754b2526e768eed92fa"):
@@ -147,9 +157,12 @@ def run(package: Path, run_root: Path, config_id: str, *, seed: int,
 
     # Required RNG boundary: seed directly before constructing the network.
     torch.set_num_threads(1)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(seed)
-    model = V51CNN(run_config["architecture"], run_config["dropout"])
+    torch.cuda.manual_seed_all(seed)
+    model = V51CNN(run_config["architecture"], run_config["dropout"]).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=run_config["learning_rate"],
                                   weight_decay=0.01, betas=(0.9, 0.999), eps=1e-8)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
@@ -178,7 +191,7 @@ def run(package: Path, run_root: Path, config_id: str, *, seed: int,
         model, optimizer=optimizer,
         train_batches_for_epoch=lambda epoch: data.train_batches(
             epoch, draws=draws_per_epoch, augmentation=run_config["augmentation"]),
-        validation_batches=data.validation_batches(), max_epochs=max_epochs,
+        validation_batches=data.validation_batches(), device=device, max_epochs=max_epochs,
         patience=8, start_epoch=start_epoch, best_loss=best_loss,
         best_state=best_state, patience_count=patience_count, history=history,
         scheduler=scheduler, epoch_callback=save_epoch)
@@ -191,7 +204,7 @@ def run(package: Path, run_root: Path, config_id: str, *, seed: int,
         "best_loss": float(result["best_loss"]), "best_epoch": int(result["best_epoch"]),
         "architecture": run_config["architecture"], "dropout": run_config["dropout"],
     })
-    logits, labels = _validation_predictions(model, data)
+    logits, labels = _validation_predictions(model, data, device)
     metric = _metrics(logits, labels, data.val_rows)
     metric.update({
         "run_id": run_id, "config_id": config_id, "seed": seed,
@@ -222,6 +235,14 @@ def run(package: Path, run_root: Path, config_id: str, *, seed: int,
         "python": platform.python_version(), "numpy": np.__version__,
         "torch": torch.__version__, "scikit_learn": sklearn.__version__,
         "cpu": platform.processor(), "torch_threads": torch.get_num_threads(),
+        "gpu_name": gpu_name,
+        "torch_cuda": torch.version.cuda,
+        "cudnn_version": torch.backends.cudnn.version(),
+        "cuda_capability": list(torch.cuda.get_device_capability(0)),
+        "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        "cudnn_deterministic": torch.backends.cudnn.deterministic,
+        "cudnn_benchmark": torch.backends.cudnn.benchmark,
+        "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
         "pip_freeze": freeze,
     }
     _json(run_dir / "env.json", env)

@@ -52,12 +52,12 @@ def _materialize(batches: Iterable[tuple[torch.Tensor, torch.Tensor]]) -> list[t
 
 @torch.no_grad()
 def evaluate(model: nn.Module, batches: Iterable[tuple[torch.Tensor, torch.Tensor]],
-             criterion: nn.Module) -> tuple[float, float, float, np.ndarray, np.ndarray]:
+             criterion: nn.Module, device: torch.device) -> tuple[float, float, float, np.ndarray, np.ndarray]:
     model.eval()
     all_logits: list[np.ndarray] = []
     all_labels: list[np.ndarray] = []
     for features, labels in batches:
-        logits = model(features.to(device="cpu", dtype=torch.float32))
+        logits = model(features.to(device=device, dtype=torch.float32))
         all_logits.append(logits.detach().cpu().numpy().astype(np.float64, copy=False))
         all_labels.append(labels.detach().cpu().numpy().astype(np.int64, copy=False))
     values = np.concatenate(all_logits)
@@ -101,6 +101,7 @@ def make_checkpoint(*, model: nn.Module, optimizer: torch.optim.Optimizer,
         "patience_count": int(patience_count),
         "history": copy.deepcopy(history),
         "torch_rng_state": torch.get_rng_state().cpu(),
+        "cuda_rng": torch.cuda.get_rng_state_all(),
     }
 
 
@@ -111,12 +112,13 @@ def restore_checkpoint(payload: dict, *, model: nn.Module,
     optimizer.load_state_dict(payload["optimizer"])
     scheduler.load_state_dict(payload["scheduler"])
     torch.set_rng_state(payload["torch_rng_state"].cpu())
+    torch.cuda.set_rng_state_all(payload["cuda_rng"])
     return (int(payload["epoch"]), float(payload["best_loss"]),
             copy.deepcopy(payload["best_state"]), int(payload["patience_count"]),
             copy.deepcopy(payload["history"]))
 
 
-def fit(model: nn.Module, *, optimizer: torch.optim.Optimizer,
+def fit(model: nn.Module, *, device: torch.device, optimizer: torch.optim.Optimizer,
         train_batches_for_epoch: Callable[[int], Iterable[tuple[torch.Tensor, torch.Tensor]]],
         validation_batches: Iterable[tuple[torch.Tensor, torch.Tensor]],
         max_epochs: int = 100, patience: int = 8, start_epoch: int = 0,
@@ -143,8 +145,8 @@ def fit(model: nn.Module, *, optimizer: torch.optim.Optimizer,
         total_loss = 0.0
         total_rows = 0
         for features, labels in train_batches_for_epoch(epoch):
-            features = features.to(device="cpu", dtype=torch.float32)
-            labels = labels.to(device="cpu", dtype=torch.float32)
+            features = features.to(device=device, dtype=torch.float32)
+            labels = labels.to(device=device, dtype=torch.float32)
             optimizer.zero_grad(set_to_none=True)
             logits = model(features)
             loss = criterion(logits, labels)
@@ -153,12 +155,12 @@ def fit(model: nn.Module, *, optimizer: torch.optim.Optimizer,
             loss.backward()
             optimizer.step()
             count = int(labels.numel())
-            total_loss += float(loss.detach()) * count
+            total_loss += loss.item() * count
             total_rows += count
         if total_rows == 0:
             raise ValueError("epoch yielded no weighted training draws")
         train_loss = total_loss / total_rows
-        monitor, pos_loss, neg_loss, logits, labels = evaluate(model, val_batches, criterion)
+        monitor, pos_loss, neg_loss, logits, labels = evaluate(model, val_batches, criterion, device)
         if not np.isfinite([train_loss, monitor, pos_loss, neg_loss]).all():
             raise FloatingPointError(f"non-finite metric at epoch {epoch + 1}")
         lr = float(optimizer.param_groups[0]["lr"])
@@ -166,7 +168,8 @@ def fit(model: nn.Module, *, optimizer: torch.optim.Optimizer,
         improved = monitor < best_loss
         if improved:
             best_loss = monitor
-            best_state = copy.deepcopy(model.state_dict())
+            best_state = {key: value.detach().cpu().clone()
+                          for key, value in model.state_dict().items()}
             patience_count = 0
         else:
             patience_count += 1
