@@ -67,6 +67,13 @@ derived-build-v51-005 and cnn-v51-005 remain planned/unbuilt. MIC and Wang
 remain OOD by default; optional Cochl and local recordings are absent.
 See reports/v5.1/DATA_PREPARATION_CNN_V5_1_REPORT.md for execution evidence.
 
-Implementation is isolated on branch `study-v5-1`, based on the V4 code
-snapshot for reuse of unchanged numerical primitives. No V3 compatibility
-mounts are connected. V4 artifacts and runtime remain out of scope.
+Implementation is isolated on branch `gpu-port`, based on the V4 code snapshot
+for reuse of unchanged numerical primitives. No V3 compatibility mounts are
+connected. V4 artifacts and runtime remain out of scope.
+
+The 2026-11-29 donor-selection index amendment is recorded in
+[`CNN_V5_1_DONOR_INDEX_AMENDMENT.md`](docs/v5.1/CNN_V5_1_DONOR_INDEX_AMENDMENT.md).
+SHA-256: `63b534ebd8ca9675ac248fe36ab6bc3b1c9357cabf210589eeb0f8792a18fac8`.
+It authorizes only a prebuilt training-side donor index with exact parity to
+the unchanged P5 reference selector. T3/T4 must be repeated with its new package
+identity before C0 or FULL training; both remain stopped under this amendment.

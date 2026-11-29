@@ -16,7 +16,8 @@ from dronedet.config import FrontEndConfig
 from dronedet.features import transform
 from dronedet.normalization import Normalizer
 
-from .phase_p5 import augment_power, choose_mix_donor
+from .phase_p5 import augment_power
+from .donor_index import DonorIndex
 from .randomness import categorical, integer
 
 
@@ -111,6 +112,7 @@ class V51TrainingData:
         if self.noise_template.shape != (64,) or not np.isfinite(self.noise_template).all():
             raise ValueError("P5 noise template must be finite with 64 mel values")
         self.rows_by_id = {row["clip_id"]: row for row in self.train_rows}
+        self.donor_index = DonorIndex(self.train_rows)
 
     def _check_membership(self, split: str, rows: list[dict]) -> None:
         if set(self.indices[split]) != {row["clip_id"] for row in rows}:
@@ -146,8 +148,8 @@ class V51TrainingData:
             max_start = power.shape[1] - self.config.n_win
             base_crop = integer("crop_base", [epoch, draw_index, row["clip_id"], "start", 0], max_start + 1)
             base_band = self._band_power(row, base_crop)
-            donor = choose_mix_donor(self.train_rows, base_row=row, epoch=epoch,
-                                     draw_index=draw_index) if augmentation == "full_a1_a5" else None
+            donor = self.donor_index.choose(base_row=row, epoch=epoch,
+                                            draw_index=draw_index) if augmentation == "full_a1_a5" else None
             donor_power = donor_band = donor_crop = None
             if donor is not None:
                 donor_power = self._power(donor, "train")
