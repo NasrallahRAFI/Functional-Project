@@ -27,3 +27,7 @@ This visual world belongs to the offline drone audio research report. It treats 
 - Keep semantic headings, named regions, keyboard operation, visible focus, and labeled controls.
 - At narrow widths, stack the report, preserve chart scrolling inside its own frame, and prevent page-level horizontal overflow.
 - The light/dark switch must preserve readable text and data marks in both themes.
+
+## Live drone monitor
+
+The monitor is a separate Operate surface embedded in the owner's portfolio. Its light blue-grey canvas, slate labels, blue input line, and rust drone state follow the supplied monitor screenshot. A compact identity header sits above one full-width instrument; live waveform and spectrogram share the left region, while the provisional decision owns the right. The microphone controls and local-audio note sit at the panel base. At narrow widths the signal and decision stack, with no page-level horizontal scroll. Keep model identity, threshold, validation reuse, and the lack of test/OOD evidence readable below the instrument. Audio remains local, and saving stays explicit.

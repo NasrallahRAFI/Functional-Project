@@ -9,7 +9,7 @@ const CAPTURE_VERSION = 'pool-v3';
 const MEL_FFT_SIZE = 2048;
 const MEL_HOP_SIZE = 1024;
 const MEL_BANDS = 64;
-const MEL_HISTORY_SECONDS = 5;
+const MEL_HISTORY_SECONDS = 3;
 const MEL_FMIN = 50;
 const MEL_FMAX = 7500;
 const V51_CHECKPOINT = '17244edf2b78457307d9501088b2a09d256a81070566a307fbb23b69459107c5';
@@ -33,11 +33,8 @@ function updateModelUI(m) {
   state.selectedModel = m;
   const threshold = Number(m.frontend_candidate_threshold).toFixed(3);
   $('systemText').textContent = 'CNN V5.1 · CANDIDATE';
-  $('activeModelLede').textContent = `BASIC C0/A0 · provisional raw-logit threshold ${threshold} · two of three recent windows.`;
-  $('modelStampStatus').textContent = 'EXPERIMENTAL · PROVISIONAL';
-  $('modelStampStatus').classList.add('experimental-status');
-  $('activeModelName').textContent = 'CNN V5.1 · A0';
-  $('activeModelDetails').textContent = 'C0 · seed 42 · epoch 35 · 23,585 parameters';
+  $('activeModelName').textContent = 'CNN V5.1 · BASIC C0/A0';
+  $('activeModelDetails').textContent = `Seed 42 · epoch 35 · 23,585 parameters · threshold ${threshold} raw logit · experimental`;
   $('modelEvidenceActive').textContent = 'BASIC CANDIDATE · V5.1 C0/A0 · seed 42';
   $('modelEvidenceStatus').textContent = `Validation F1 threshold ${threshold} raw logit · F1 0.925, recall 0.932, false-positive rate 4.55% on validation clips. The validation set was reused for selection; live false-alarm performance is not established. No test/OOD data used.`;
   $('thresholdValue').textContent = `${threshold} raw logit · provisional`;
@@ -48,7 +45,9 @@ const state = {
   processor: null, samples: new Float32Array(0), sampleRate: 0,
   requestBusy: false, controller: null, sessionId: null, ownerToken: null, nextSequence: 0,
   expectedSourceFrame: null, gapPending: false, lastAudioBlockAt: 0, captureWatchdog: null,
-  points: new Float32Array(240), pointAt: 0, capturedAudio: null, mel: null,
+  points: new Float32Array(240), pointMin: new Float32Array(240), pointMax: new Float32Array(240),
+  pointAt: 239, waveBucketSamples: 0, waveBucketMin: Infinity, waveBucketMax: -Infinity,
+  capturedAudio: null, mel: null,
   revision: 0, captureBlocks: 0, captureDrops: 0, resets: 0, completedRequests: 0, lastDrawAt: 0,
   recentResets: [],
   recording: null, savingRecording: false,
@@ -91,9 +90,9 @@ function drawWave() {
     canvas.width = Math.round(box.width * dpr); canvas.height = Math.round(box.height * dpr);
   }
   const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#31433a'; ctx.lineWidth = Math.max(1, dpr);
+  ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#cbd5da'; ctx.lineWidth = Math.max(1, dpr);
   ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-  ctx.strokeStyle = state.active ? '#b9e476' : '#64756b'; ctx.lineWidth = 1.7 * dpr;
+  ctx.strokeStyle = state.active ? '#3f63d4' : '#7d8c95'; ctx.lineWidth = 1.9 * dpr;
   ctx.beginPath();
   if (state.capturedAudio?.length) {
     const samples = state.capturedAudio, bins = state.points.length;
@@ -110,9 +109,10 @@ function drawWave() {
     }
   } else {
     for (let i = 0; i < state.points.length; i++) {
-      const index = (state.pointAt + i) % state.points.length;
-      const x = i / (state.points.length - 1) * w, y = h / 2 - state.points[index] * h * 0.42;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      const index = (state.pointAt + 1 + i) % state.points.length;
+      const x = i / (state.points.length - 1) * w;
+      ctx.moveTo(x, h / 2 - state.pointMax[index] * h * 0.86);
+      ctx.lineTo(x, h / 2 - state.pointMin[index] * h * 0.86);
     }
   }
   ctx.stroke();
@@ -120,7 +120,7 @@ function drawWave() {
 function showCapturedAudio(audio = null) {
   state.capturedAudio = audio;
   const captured = Boolean(audio?.length);
-  $('waveformMode').textContent = captured ? 'FULL CLIP · 10 SEC' : 'LIVE INPUT';
+  $('waveformMode').textContent = captured ? 'CAPTURED CLIP · 10 SEC' : '10 SEC HISTORY';
   $('waveform').setAttribute('aria-label', captured
     ? 'Full 10-second captured microphone audio waveform' : 'Live microphone capture waveform');
   $('levelReadout').textContent = captured ? '10.0 sec' : '— dB';
@@ -211,9 +211,9 @@ function drawMelSpectrum() {
     for (let band = 0; band < MEL_BANDS; band++) {
       const intensity = mel.history[sourceFrame * MEL_BANDS + band];
       const row = MEL_BANDS - 1 - band, pixel = (row * mel.historyFrames + x) * 4;
-      image.data[pixel] = Math.round(12 + 173 * intensity);
-      image.data[pixel + 1] = Math.round(28 + 206 * intensity);
-      image.data[pixel + 2] = Math.round(25 + 93 * intensity);
+      image.data[pixel] = Math.round(232 - 176 * intensity);
+      image.data[pixel + 1] = Math.round(239 - 153 * intensity);
+      image.data[pixel + 2] = Math.round(243 - 63 * intensity);
       image.data[pixel + 3] = 255;
     }
   }
@@ -222,7 +222,7 @@ function drawMelSpectrum() {
 }
 function drawMelGrid() {
   melCtx.save();
-  melCtx.strokeStyle = 'rgba(168, 183, 174, 0.16)'; melCtx.lineWidth = 0.5;
+  melCtx.strokeStyle = 'rgba(70, 96, 112, 0.12)'; melCtx.lineWidth = 0.5;
   melCtx.beginPath();
   for (let x = 0.5; x < melCanvas.width; x += melCanvas.width / 5) {
     melCtx.moveTo(x, 0); melCtx.lineTo(x, melCanvas.height);
@@ -235,15 +235,15 @@ function drawMelGrid() {
 function resetMelSpectrum() {
   state.mel = null;
   melCanvas.width = 240; melCanvas.height = MEL_BANDS;
-  melCtx.fillStyle = '#101a18'; melCtx.fillRect(0, 0, melCanvas.width, melCanvas.height);
+  melCtx.fillStyle = '#e8eff3'; melCtx.fillRect(0, 0, melCanvas.width, melCanvas.height);
   drawMelGrid();
-  $('melStatus').textContent = 'WAITING FOR MIC';
-  melCanvas.setAttribute('aria-label', 'Live microphone Mel spectrogram; relative energy across 64 bands over the last 5 seconds. Visualization only, separate from detector input.');
+  $('melStatus').textContent = '50–7,500 Hz';
+  melCanvas.setAttribute('aria-label', 'Live microphone Mel spectrogram; relative energy across 64 bands over the last 3 seconds. Visualization only, separate from detector input.');
 }
 function processMelAudio(block) {
   if (!state.mel || state.mel.sampleRate !== state.sampleRate) {
     state.mel = createMelState(state.sampleRate);
-    $('melStatus').textContent = 'UP TO 5 SEC · 64 BANDS';
+    $('melStatus').textContent = '50–7,500 Hz';
   }
   const mel = state.mel;
   let updated = false;
@@ -313,8 +313,8 @@ function stop({ preserveMessage = false } = {}) {
   resetProvisionalVotes();
   state.epoch++; state.active = false; state.sessionId = null;
   if (state.mel?.historyCount) {
-    $('melStatus').textContent = 'PAUSED · UP TO 5 SEC';
-    melCanvas.setAttribute('aria-label', 'Paused live microphone Mel spectrogram; relative energy across 64 bands over up to the last 5 seconds. Visualization only, separate from detector input.');
+    $('melStatus').textContent = '50–7,500 Hz';
+    melCanvas.setAttribute('aria-label', 'Paused live microphone Mel spectrogram; relative energy across 64 bands over up to the last 3 seconds. Visualization only, separate from detector input.');
   }
   state.expectedSourceFrame = null; state.samplesSourceFrame = null; state.gapPending = false;
   state.ownerToken = null;
@@ -434,8 +434,21 @@ async function saveRecording(recording) {
 function appendAudio(block, sourceFrame) {
   collectRecording(block);
   processMelAudio(block);
+  const waveformBucketSamples = Math.max(1, Math.floor(state.sampleRate * 10 / state.points.length));
   for (let i = 0; i < block.length; i++) {
-    state.pointAt = (state.pointAt + 1) % state.points.length; state.points[state.pointAt] = block[i];
+    const sample = block[i];
+    state.waveBucketMin = Math.min(state.waveBucketMin, sample);
+    state.waveBucketMax = Math.max(state.waveBucketMax, sample);
+    state.waveBucketSamples++;
+    if (state.waveBucketSamples >= waveformBucketSamples) {
+      state.pointAt = (state.pointAt + 1) % state.points.length;
+      state.pointMin[state.pointAt] = state.waveBucketMin;
+      state.pointMax[state.pointAt] = state.waveBucketMax;
+      state.points[state.pointAt] = sample;
+      state.waveBucketSamples = 0;
+      state.waveBucketMin = Infinity;
+      state.waveBucketMax = -Infinity;
+    }
   }
   let merged;
   if (state.samples.length + block.length > Math.ceil(state.sampleRate * 1.1)) {
@@ -447,8 +460,9 @@ function appendAudio(block, sourceFrame) {
   }
   if (state.samplesSourceFrame === null) state.samplesSourceFrame = sourceFrame;
   state.samples = merged;
-  const sum = block.reduce((total, x) => total + x * x, 0);
-  if (!state.capturedAudio) $('levelReadout').textContent = `${(20 * Math.log10(Math.max(Math.sqrt(sum / Math.max(block.length, 1)), 1e-7))).toFixed(0)} dB`;
+  let peak = 0;
+  for (const sample of block) peak = Math.max(peak, Math.abs(sample));
+  if (!state.capturedAudio) $('levelReadout').textContent = `${(20 * Math.log10(Math.max(peak, 1e-7))).toFixed(0)} dB`;
   if (!state.capturedAudio && performance.now() - state.lastDrawAt >= 80) {
     state.lastDrawAt = performance.now(); drawWave();
   }
@@ -626,7 +640,11 @@ fetch('/api/health', { cache: 'no-store' }).then((r) => r.ok ? r.json() : Promis
   if (isSelectedModel(m)) {
     updateModelUI(m);
   } else throw new Error('CNN selection mismatch');
-}).catch(() => { $('systemText').textContent = 'MODEL SERVICE UNAVAILABLE'; setMessage('Relaunch with start_detector.bat to load the local model.', true); });
+}).catch(() => {
+  $('systemText').textContent = 'MODEL SERVICE UNAVAILABLE';
+  showError('Model service unavailable', 'Start the local V5.1 detector with start_detector.bat, then refresh this page.');
+  setMessage('Relaunch with start_detector.bat to load the local model.', true);
+});
 window.addEventListener('resize', drawWave);
 window.addEventListener('pagehide', () => stop({ preserveMessage: true }));
 $('startButton').addEventListener('click', start);

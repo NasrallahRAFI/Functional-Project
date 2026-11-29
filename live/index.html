@@ -3,42 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a18">
-  <title>V5.1 acoustic monitor · Fieldnote</title>
-  <link rel="stylesheet" href="/live/styles.css?v=cnn-v51-live-mel-1">
+  <meta name="theme-color" content="#eaf1f4">
+  <meta name="description" content="Local microphone monitor for experimental drone sound detection.">
+  <title>Drone sound monitor · Nasrallah Rafi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23eaf1f4'/%3E%3Cpath d='M5 17h5l3-8 5 16 4-11 2 3h3' fill='none' stroke='%233f63d4' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="stylesheet" href="/live/styles.css?v=cnn-v51-monitor-light-1">
 </head>
 <body>
   <main class="shell">
     <header class="topbar">
-      <a class="wordmark" href="/" aria-label="Fieldnote home">
+      <a class="wordmark" href="https://nasrallahrafi.me/" target="_blank" rel="noreferrer" aria-label="Nasrallah Rafi home">
         <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 17h5l3-8 5 16 4-11 2 3h3"/></svg></span>
-        <span>FIELDNOTE <small>ACOUSTIC LAB</small></span>
+        <span>NASRALLAH RAFI<small>nasrallahrafi.me</small></span>
       </a>
-      <div class="system-state"><span class="state-light" id="systemLight"></span><span id="systemText">CHECKING MODEL</span><span class="separator">/</span><span>LOCAL SESSION</span></div>
+      <a class="visit-link" href="https://nasrallahrafi.me/" target="_blank" rel="noreferrer">Visit website <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
     </header>
 
-    <section class="intro" aria-labelledby="pageTitle">
-      <div class="intro-copy">
-        <h1 id="pageTitle">Listen for<br><em>what’s overhead.</em></h1>
-      <p class="lede" id="activeModelLede">Checking the local model selection…</p>
-      </div>
-      <div class="model-stamp"><span class="stamp-rule"></span><span id="modelStampStatus">CHECKING MODEL</span><strong id="activeModelName">CNN detector</strong><small id="activeModelDetails">Waiting for local model metadata.</small></div>
-    </section>
+    <h1 id="pageTitle">Drone sound <em>monitor</em></h1>
+    <p id="systemText" class="sr-only" role="status" aria-live="polite">Checking local model selection.</p>
 
-    <section class="monitor" aria-label="Live drone detection">
+    <section class="monitor" aria-labelledby="pageTitle">
       <div class="monitor-head">
         <div class="mic-status"><span class="mic-dot" id="micDot"></span><span id="micLabel">MICROPHONE OFF</span></div>
         <span class="latency" id="latency">WAITING FOR AUDIO</span>
       </div>
       <div class="monitor-body">
         <div class="signal-column">
-          <div class="signal-heading"><span>CAPTURED AUDIO</span><span id="levelReadout">— dB</span></div>
+          <div class="signal-heading"><span>TOTAL INPUT · PEAK</span><span id="levelReadout">— dB</span></div>
           <canvas id="waveform" aria-label="Live microphone capture waveform"></canvas>
-          <div class="time-axis"><span id="waveformMode">LIVE INPUT</span><span id="sampleRate">— Hz</span></div>
+          <div class="time-axis"><span id="waveformMode">10 SEC HISTORY</span><span id="sampleRate">— Hz</span></div>
           <figure class="mel-figure" aria-labelledby="melTitle">
-            <figcaption class="mel-heading"><span id="melTitle">LIVE MEL SPECTROGRAM</span><span id="melStatus">WAITING FOR MIC</span></figcaption>
-            <canvas id="melSpectrum" aria-label="Live microphone Mel spectrogram; relative energy across 64 bands over the last 5 seconds. Visualization only, separate from detector output."></canvas>
-            <p class="mel-note">Live mic view · brighter means stronger · time moves left to right · low to high, bottom to top</p>
+            <figcaption class="mel-heading"><span id="melTitle">LIVE SPECTROGRAM · 3 SEC</span><span id="melStatus">50–7,500 Hz</span></figcaption>
+            <canvas id="melSpectrum" aria-label="Live microphone Mel spectrogram; relative energy across 64 bands over the last 3 seconds. Visualization only, separate from detector output."></canvas>
           </figure>
         </div>
         <div class="result" id="result" data-state="idle" aria-live="polite" aria-atomic="true">
@@ -47,44 +43,52 @@
           <span class="result-note" id="resultNote">Start monitoring to analyze nearby sound.</span>
         </div>
       </div>
-      <div class="monitor-foot">
-        <div class="score"><span>RAW CNN LOGIT</span><strong id="scoreValue">—</strong></div>
-        <div class="threshold"><span>RAW-LOGIT THRESHOLD</span><strong id="thresholdValue">Checking candidate…</strong></div>
-        <div class="decision"><span>DECISION CADENCE</span><strong id="cadenceValue">0.496 sec · 2 of 3 windows</strong></div>
-      </div>
-      <div class="controls">
-        <button class="start-button" id="startButton" type="button"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v8m-4-4v4a4 4 0 0 0 8 0V7M6 17h8"/></svg></span><span>Start monitoring</span></button>
-        <button class="stop-button" id="stopButton" type="button" disabled>Stop</button>
-        <p id="message" class="message" role="status">Audio is processed locally. Saving a clip requires Record 10 seconds.</p>
-      </div>
-      <div class="recording-controls">
-        <button class="stop-button" id="recordButton" type="button" aria-pressed="false" disabled>Record 10 seconds</button>
-        <p id="recordingStatus" role="status">Start monitoring, then record a clip while your drone sound plays. Clips are saved only on this computer.</p>
-      </div>
-      <div class="recording-controls">
-        <button class="stop-button" id="traceButton" type="button" disabled>Download session trace</button>
-        <p>Save per-window scores, quiet gates, vote history, capture settings and drop counters. The trace contains no audio.</p>
-      </div>
-      <div class="recording-controls ambient-log-controls">
-        <label for="environmentLabel">Environment label <span>(optional)</span>
-          <input id="environmentLabel" type="text" maxlength="120" autocomplete="off" placeholder="e.g. outdoor, engine running">
-        </label>
-        <label class="ambient-confirm"><input id="ambientNoDroneConfirm" type="checkbox"> I confirm no drone is present</label>
-        <button class="stop-button" id="ambientLogButton" type="button" disabled>Start ambient-only log</button>
-        <button class="stop-button" id="stopAmbientLogButton" type="button" disabled>Stop log</button>
-        <p id="ambientLogStatus" role="status">Opt in to save timestamped logits, RMS, and gap markers locally. No audio is logged. Use only with no drone present.</p>
+      <div class="monitor-actions">
+        <div class="controls">
+          <button class="start-button" id="startButton" type="button"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v8m-4-4v4a4 4 0 0 0 8 0V7M6 17h8"/></svg></span><span>Start monitoring</span></button>
+          <button class="stop-button" id="stopButton" type="button" disabled>Stop</button>
+        </div>
+        <p id="message" class="message" role="status">Audio stays on this device.</p>
       </div>
     </section>
 
-    <footer class="footnote">
-      <div><p><strong>About this readout</strong><br>The local CNN V5.1 BASIC C0/A0 candidate compares raw logits with a provisional −0.133 validation-F1 threshold and shows a label after two of three recent windows. Validation was reused for checkpoint and threshold selection, so live false-alarm performance is not established. No test or out-of-distribution data was used. Quiet input remains standby.</p></div>
-      <div><p><strong>Local by design</strong><br>Audio is captured through this computer’s microphone and processed by its local Python service. Sound from a phone or speakers must be audible to that microphone; headphone audio is not captured.</p></div>
-      <div class="model-evidence" aria-label="Active model and validation status">
+    <section class="model-note" aria-label="Model and threshold details">
+      <div class="model-summary"><strong id="activeModelName">CNN detector</strong><span id="activeModelDetails">Waiting for local model metadata.</span></div>
+      <div class="model-evidence">
         <span class="evidence-note" id="modelEvidenceActive">Checking selected model…</span>
         <span class="candidate-note" id="modelEvidenceStatus" role="status">The local detector reports its active model and validation status here.</span>
       </div>
+      <details class="session-tools">
+        <summary>Session tools and diagnostics</summary>
+        <div class="monitor-foot">
+          <div class="score"><span>RAW CNN LOGIT</span><strong id="scoreValue">—</strong></div>
+          <div class="threshold"><span>RAW-LOGIT THRESHOLD</span><strong id="thresholdValue">Checking candidate…</strong></div>
+          <div class="decision"><span>DECISION CADENCE</span><strong id="cadenceValue">0.496 sec · 2 of 3 windows</strong></div>
+        </div>
+        <div class="recording-controls">
+          <button class="stop-button" id="recordButton" type="button" aria-pressed="false" disabled>Record 10 seconds</button>
+          <p id="recordingStatus" role="status">Start monitoring, then record a clip while your drone sound plays. Clips are saved only on this computer.</p>
+        </div>
+        <div class="recording-controls">
+          <button class="stop-button" id="traceButton" type="button" disabled>Download session trace</button>
+          <p>Save per-window scores, quiet gates, vote history, capture settings and drop counters. The trace contains no audio.</p>
+        </div>
+        <div class="recording-controls ambient-log-controls">
+          <label for="environmentLabel">Environment label <span>(optional)</span>
+            <input id="environmentLabel" type="text" maxlength="120" autocomplete="off" placeholder="e.g. outdoor, engine running">
+          </label>
+          <label class="ambient-confirm"><input id="ambientNoDroneConfirm" type="checkbox"> I confirm no drone is present</label>
+          <button class="stop-button" id="ambientLogButton" type="button" disabled>Start ambient-only log</button>
+          <button class="stop-button" id="stopAmbientLogButton" type="button" disabled>Stop log</button>
+          <p id="ambientLogStatus" role="status">Opt in to save timestamped logits, RMS, and gap markers locally. No audio is logged. Use only with no drone present.</p>
+        </div>
+      </details>
+    </section>
+
+    <footer class="footnote">
+      <p><strong>Experimental classification</strong> · The provisional label is not a validated alert. Audio is processed locally; no audio is saved unless you explicitly record a clip. Quiet input remains standby.</p>
     </footer>
   </main>
-  <script src="/live/app.js?v=cnn-v51-live-mel-1" defer></script>
+  <script src="/live/app.js?v=cnn-v51-monitor-light-1" defer></script>
 </body>
 </html>
