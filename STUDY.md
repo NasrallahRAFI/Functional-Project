@@ -73,7 +73,7 @@ connected. V4 artifacts and runtime remain out of scope.
 
 The 2026-11-29 donor-selection index amendment is recorded in
 [`CNN_V5_1_DONOR_INDEX_AMENDMENT.md`](docs/v5.1/CNN_V5_1_DONOR_INDEX_AMENDMENT.md).
-SHA-256: `63b534ebd8ca9675ac248fe36ab6bc3b1c9357cabf210589eeb0f8792a18fac8`.
+SHA-256: `3c92e4698e2bd4fa45e5207c05dc7d6062b13e4623af9710a120f9797aa53a62`.
 It authorizes only a prebuilt training-side donor index with exact parity to
 the unchanged P5 reference selector. T3/T4 must be repeated with its new package
 identity before C0 or FULL training; both remain stopped under this amendment.

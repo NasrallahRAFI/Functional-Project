@@ -40,3 +40,7 @@ re-running T3/T4, prior GPU records are copied under
 `reports/superseded_<old-manifest-prefix>/`. The new T4 A0 checkpoint hash must
 also match the earlier GPU smoke hash. Work stops after T3/T4 and the before/
 after measurements; no C0 or FULL run is authorized by this amendment.
+
+Every later run, including tagged smoke runs, must resolve and assert the T3
+GPU identity. The runner searches ancestor roots so nested smoke directories
+still use the cohort record in the GPU root's `reports/` directory.

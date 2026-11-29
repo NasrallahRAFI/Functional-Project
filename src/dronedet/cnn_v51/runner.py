@@ -66,6 +66,17 @@ def _append_resume(path: Path, record: dict) -> None:
         writer.writerow(record)
 
 
+def _gpu_identity_path(run_root: Path) -> Path:
+    """Find the T3 cohort identity above either a run root or tagged smoke root."""
+    resolved = run_root.resolve()
+    parents = (resolved.parent, *resolved.parents[1:])
+    for parent in parents:
+        identity = parent / "reports" / "gpu_identity.json"
+        if identity.is_file():
+            return identity
+    raise RuntimeError("GPU cohort identity is missing above the run root")
+
+
 def _validation_predictions(model, data: V51TrainingData, device: torch.device) -> tuple[np.ndarray, np.ndarray]:
     model.eval()
     logits, labels = [], []
@@ -132,8 +143,8 @@ def run(package: Path, run_root: Path, config_id: str, *, seed: int,
         raise RuntimeError("CUDA required")
     device = torch.device("cuda")
     gpu_name = torch.cuda.get_device_name(0)
-    identity = run_root.parent / "reports" / "gpu_identity.json"
-    if identity.exists() and json.loads(identity.read_text(encoding="utf-8"))["gpu_name"] != gpu_name:
+    identity = _gpu_identity_path(run_root)
+    if json.loads(identity.read_text(encoding="utf-8")).get("gpu_name") != gpu_name:
         raise RuntimeError("GPU model differs from cohort GPU")
     package_manifest = _verify_package(package)
     if (package_manifest.get("membership_sha256")
