@@ -1,0 +1,18 @@
+{
+  "attempt_id": "v6-0-a003",
+  "corpus": "corpus-010",
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "id": "split-011",
+  "membership": null,
+  "note": "Membership only if P2 passes and both classes can be placed in train/validation without group leakage. Attempt v6-0-a003 stopped before decoding because the 768 MB memory ceiling exceeded 60% of available RAM.",
+  "root": "local/study-v6-0/attempts/v6-0-a003",
+  "schema_version": 1,
+  "seed": 20261129,
+  "status": "p2-failed-resource-profile",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

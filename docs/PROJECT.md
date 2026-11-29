@@ -1,5 +1,7 @@
 # Project catalog
 
+Owner decision dated 2026-11-29 retires the Svanström Drone Detection dataset (`drone-detection-thesis`, `thesis-r001`) from all future project use. The same date's V6.0 source decision excludes Al-Emadi (`al-emadi-r001`) and ITU ARIS (`itu-aris-r001`) from V6.0. Frozen historical artifacts that already include these sources remain unchanged; see `docs/V6_0_DECISIONS.md` and the V5.1 decision log.
+
 Layout established 26 November 2026 by owner instruction. The catalog checkout is repository/; active scientific development is in workspaces/study-v3/. V4 has its own branch/workspace, frozen two-source corpus/split, trained A0 model, and experimental raw-score monitor.
 
 ## Navigation
@@ -10,6 +12,7 @@ Layout established 26 November 2026 by owner instruction. The catalog checkout i
 | workspaces/study-v3/ | Active V3 code, plan, decisions, tests and launchers |
 | workspaces/study-v4/ | Separate V4 study workspace; corpus-002/split-002 prepared and frozen |
 | workspaces/study-v5-1/ | Independent V5.1 preparation workspace; split-008 passed P4-P7 under O0-A5/O0-A6; training and held-out evaluation remain NOT_RUN |
+| workspaces/study-v6.0/ | Independent V6.0 data-preparation workspace; P0-P5 passed as corpus-014/split-015/cache cnn-v6-007; direct raw inputs come only from the owner Desktop CNN Project folder; training/evaluation remain NOT_RUN |
 | storage/sources/ | Exact imported source revisions, documentation and SHA-256 inventories |
 | storage/corpora/ | Corpus membership, cleaning/group records and preparation evidence |
 | storage/splits/ | Frozen split manifests and their identities |

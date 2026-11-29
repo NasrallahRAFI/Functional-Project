@@ -1,0 +1,12 @@
+{
+  "cache_content_hash": null,
+  "corpus": "corpus-013",
+  "id": "cnn-v6-006",
+  "note": "P4 failed when the P2 retained-window rows omitted standardized sample counts; attempt artifacts are preserved and not reused.",
+  "root": null,
+  "schema_version": 1,
+  "split": "split-014",
+  "status": "p4-failed-feature-build",
+  "transform_hash": null,
+  "workspace": "workspaces/study-v6.0"
+}

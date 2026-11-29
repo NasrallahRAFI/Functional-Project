@@ -1,0 +1,14 @@
+{
+  "cache_content_hash": "813648c9af5ac6f3ad775f04258a1f04208e4ec66088a25814b9b66eb13cb0d8",
+  "corpus": "corpus-014",
+  "id": "cnn-v6-007",
+  "note": "Train/validation only. Test cache absent. Raw Desktop files are not included.",
+  "package_manifest_sha256": "bd8b45c83c1fb17b1891d5a287896118e5c484484bd9e2fb834122339a0f7207",
+  "package_sha256": "1b5eced5a7150a151f6da2e749759ccafe7758be8637b3d0fc96d816e07c6b87",
+  "root": "local/study-v6-0/attempts/v6-0-a007/training_package",
+  "schema_version": 1,
+  "split": "split-015",
+  "status": "built-p5-passed",
+  "transform_hash": "81ed073180204fa2524c5e49f075baad0fdfea077fe753a4cf4c7be9929aaac4",
+  "workspace": "workspaces/study-v6.0"
+}

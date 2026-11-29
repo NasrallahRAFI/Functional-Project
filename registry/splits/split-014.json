@@ -1,0 +1,25 @@
+{
+  "attempt_id": "v6-0-a006",
+  "corpus": "corpus-013",
+  "direct_raw_source": "cnn-project-r001",
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "frozen_record_sha256": "08125e7bfe36277cb549e834b1624b28ce3d0591845791e0181be6d72f8091ec",
+  "id": "split-014",
+  "membership": {
+    "test": "6a83dd85924f76769f9ee2994cd35537dbd4b5ef84a730a2932c52e56b8b5c9f",
+    "train": "3716d3b0acc73a1e7c53d6824d708c8d828863b707c06bc767d74e4b0fa8a923",
+    "val": "69c931297072fed3e4e39076489e87653fc9de0589542259c77268f67120f537"
+  },
+  "note": "P3 passed: all labels in train/val/test; no source group or exact window hash crosses partitions. Test cache not created; test audio not opened after freeze. P4 failed when the P2 retained-window rows omitted standardized sample counts; attempt artifacts are preserved and not reused.",
+  "reproduction_report_sha256": "543dd4bf1c1d901e436be193530355dc8c11388823b04f9923ae832622dcf53a",
+  "root": "local/study-v6-0/attempts/v6-0-a006",
+  "schema_version": 1,
+  "seed": 20261129,
+  "status": "p4-failed-feature-build",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

@@ -1,0 +1,12 @@
+{
+  "cache_content_hash": null,
+  "corpus": "corpus-012",
+  "id": "cnn-v6-005",
+  "note": "P2 failed after Desktop allowlisted decoding because implementation attempted to cast a missing lineage sample offset to int; artifacts are immutable and not reused.",
+  "root": null,
+  "schema_version": 1,
+  "split": "split-013",
+  "status": "p2-failed-ledger-error",
+  "transform_hash": null,
+  "workspace": "workspaces/study-v6.0"
+}

@@ -1,0 +1,23 @@
+{
+  "audio_files": 1733,
+  "bytes": 606035751,
+  "files": 1735,
+  "id": "cnn-project-r001",
+  "inventory_identity": "local/study-v6-0/attempts/v6-0-a001/inventory.csv",
+  "inventory_sha256": "93bc9e5b592dc81fa40330deac37fdbc3dccdd983808bf9e2aaafcc2fa825267",
+  "lineage_summary": {
+    "musan-r001_exact_pcm_subsequence": 1356,
+    "neaptide-r001_metadata_fingerprint_attributed": 245,
+    "thesis-r001_exact_sha256_excluded": 77,
+    "unresolved_positive_after_neaptide_review": 32,
+    "wang-r001_exact_sha256_ood_only": 23
+  },
+  "note": "Only the owner-authorized Desktop tree supplies raw inputs. NEAPTIDE appears as lineage/license metadata for 245 fingerprint-matched Desktop files; no NEAPTIDE raw audio was accessed. Exact paths and hashes remain in ignored local records or the reviewed allowlist/quarantine ledger. No original folder was moved.",
+  "revision": "desktop-snapshot-2026-11-29",
+  "root_config_key": "owner_curated_source_root",
+  "schema_version": 1,
+  "snapshot_sha256": "0174a472e16bf3c24590bb6fc44705e6b7796973002b5edf2b26e2e8a8139b49",
+  "source": "owner-curated-cnn-project",
+  "status": "registered-local-snapshot",
+  "inventory": "local/study-v6-0/attempts/v6-0-a007/inventory.csv"
+}

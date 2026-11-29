@@ -1,0 +1,27 @@
+{
+  "attempt_id": "v6-0-a002",
+  "direct_raw_input_sources": [
+    "cnn-project-r001"
+  ],
+  "excluded_sources": [
+    "al-emadi-r001",
+    "itu-aris-r001",
+    "thesis-r001",
+    "wang-r001"
+  ],
+  "id": "corpus-009",
+  "lineage_metadata_sources": [
+    "musan-r001"
+  ],
+  "membership": null,
+  "note": "Only the owner Desktop CNN Project root is a direct raw input. The MUSAN registration is lineage/license metadata only; no files from that local raw source are ingested. Superseded before P1 when the owner clarified the single permitted raw-source root and the plan/runner were updated.",
+  "plan": "repository/docs/proposals/CNN_V6_0_DATA_PREPARATION_PLAN.md",
+  "plan_sha256": "74f3f7f31a69fe12737053c0b353a24cfe4ecd0ef42604ac0d47ab625da7099a",
+  "root": "local/study-v6-0/attempts/v6-0-a002",
+  "schema_version": 1,
+  "source_snapshot_sha256": "0174a472e16bf3c24590bb6fc44705e6b7796973002b5edf2b26e2e8a8139b49",
+  "split": "split-010",
+  "status": "superseded-before-p1",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

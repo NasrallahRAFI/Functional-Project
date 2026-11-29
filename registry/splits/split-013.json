@@ -1,0 +1,18 @@
+{
+  "attempt_id": "v6-0-a005",
+  "corpus": "corpus-012",
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "id": "split-013",
+  "membership": null,
+  "note": "P2 failed after Desktop allowlisted decoding because implementation attempted to cast a missing lineage sample offset to int; artifacts are immutable and not reused.",
+  "root": "local/study-v6-0/attempts/v6-0-a005",
+  "schema_version": 1,
+  "seed": 20261129,
+  "status": "p2-failed-ledger-error",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

@@ -1,0 +1,27 @@
+{
+  "attempt_id": "v6-0-a003",
+  "direct_raw_input_sources": [
+    "cnn-project-r001"
+  ],
+  "excluded_sources": [
+    "al-emadi-r001",
+    "itu-aris-r001",
+    "thesis-r001",
+    "wang-r001"
+  ],
+  "id": "corpus-010",
+  "lineage_metadata_sources": [
+    "musan-r001"
+  ],
+  "membership": null,
+  "note": "Only C:\\Users\\Nasrallah\\Desktop\\CNN Project may supply raw data. MUSAN registration may be consulted only as text lineage/license metadata; no other raw audio may be read. Attempt v6-0-a003 stopped before decoding because the 768 MB memory ceiling exceeded 60% of available RAM.",
+  "plan": "repository/docs/proposals/CNN_V6_0_DATA_PREPARATION_PLAN.md",
+  "plan_sha256": "f13df9e842a7429396ef94aea86ca967e0fe0a0ddf1e00f31ce585d385d15f8d",
+  "root": "local/study-v6-0/attempts/v6-0-a003",
+  "schema_version": 1,
+  "source_snapshot_sha256": "0174a472e16bf3c24590bb6fc44705e6b7796973002b5edf2b26e2e8a8139b49",
+  "split": "split-011",
+  "status": "p2-failed-resource-profile",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

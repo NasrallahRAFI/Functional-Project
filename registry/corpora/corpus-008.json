@@ -1,0 +1,20 @@
+{
+  "attempt_id": "v6-0-a001",
+  "id": "corpus-008",
+  "membership": null,
+  "note": "Attempt v6-0-a001 standardized only the Desktop owner-root allowlist but failed the required Windows resource-profile gate (priority/affinity NOT_SET). No P3 split or cache was produced; outputs are retained as failed evidence and will not be reused.",
+  "plan": "repository/docs/proposals/CNN_V6_0_DATA_PREPARATION_PLAN.md",
+  "plan_sha256": "58951b31b7d8c4a48dae877f6903ed031ab5961755105145399dcf9fd79a1d4a",
+  "root": "local/study-v6-0/attempts/v6-0-a001",
+  "schema_version": 1,
+  "source_snapshot": "cnn-project-r001",
+  "source_snapshot_sha256": "0174a472e16bf3c24590bb6fc44705e6b7796973002b5edf2b26e2e8a8139b49",
+  "sources": [
+    "cnn-project-r001",
+    "musan-r001"
+  ],
+  "split": "split-009",
+  "status": "p2-failed-resource-profile",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

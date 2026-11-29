@@ -1,0 +1,12 @@
+{
+  "cache_content_hash": null,
+  "corpus": "corpus-010",
+  "id": "cnn-v6-003",
+  "note": "Cache remains unbuilt until split-011 freezes and P4 passes. Attempt v6-0-a003 stopped before decoding because the 768 MB memory ceiling exceeded 60% of available RAM.",
+  "root": null,
+  "schema_version": 1,
+  "split": "split-011",
+  "status": "p2-failed-resource-profile",
+  "transform_hash": null,
+  "workspace": "workspaces/study-v6.0"
+}

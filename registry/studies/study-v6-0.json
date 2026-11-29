@@ -1,0 +1,15 @@
+{
+  "attempt_id": "v6-0-a007",
+  "branch": "study-v6.0",
+  "cache": "cnn-v6-007",
+  "corpus": "corpus-014",
+  "heldout_evaluation_authorized": false,
+  "id": "study-v6-0",
+  "note": "P0-P5 passed for a007. Package cnn-v6-007 is local/ignored and contains train/validation arrays only. Training, threshold selection, runtime activation, test/OOD scoring, ambient evaluation, and release remain unauthorized/not run.",
+  "preparation_plan": "repository/docs/proposals/CNN_V6_0_DATA_PREPARATION_PLAN.md",
+  "schema_version": 1,
+  "split": "split-015",
+  "status": "preparation-complete-p0-p5",
+  "training_authorized": false,
+  "workspace": "workspaces/study-v6.0"
+}

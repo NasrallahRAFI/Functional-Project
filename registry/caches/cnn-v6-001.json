@@ -1,0 +1,12 @@
+{
+  "cache_content_hash": null,
+  "corpus": "corpus-008",
+  "id": "cnn-v6-001",
+  "note": "Attempt v6-0-a001 stopped after P2; no feature cache or fitted statistics were built.",
+  "root": null,
+  "schema_version": 1,
+  "split": "split-009",
+  "status": "registered-not-built-attempt-failed",
+  "transform_hash": null,
+  "workspace": "workspaces/study-v6.0"
+}

@@ -1,0 +1,27 @@
+{
+  "attempt_id": "v6-0-a004",
+  "direct_raw_input_sources": [
+    "cnn-project-r001"
+  ],
+  "excluded_sources": [
+    "al-emadi-r001",
+    "itu-aris-r001",
+    "thesis-r001",
+    "wang-r001"
+  ],
+  "id": "corpus-011",
+  "lineage_metadata_sources": [
+    "musan-r001"
+  ],
+  "membership": null,
+  "note": "P3 stopped: all 13,350 retained windows are label 0; no positive class is admitted.",
+  "plan": "repository/docs/proposals/CNN_V6_0_DATA_PREPARATION_PLAN.md",
+  "plan_sha256": "bf315618942ac9198907ffdc3c6f5ee86d32b9200d8d01733be1140d6ea54c05",
+  "root": "local/study-v6-0/attempts/v6-0-a004",
+  "schema_version": 1,
+  "source_snapshot_sha256": "0174a472e16bf3c24590bb6fc44705e6b7796973002b5edf2b26e2e8a8139b49",
+  "split": "split-012",
+  "status": "p3-failed-class-coverage",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

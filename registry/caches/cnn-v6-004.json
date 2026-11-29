@@ -1,0 +1,12 @@
+{
+  "cache_content_hash": null,
+  "corpus": "corpus-011",
+  "id": "cnn-v6-004",
+  "note": "P4/P5 not run because P3 failed class coverage.",
+  "root": null,
+  "schema_version": 1,
+  "split": "split-012",
+  "status": "p3-failed-class-coverage",
+  "transform_hash": null,
+  "workspace": "workspaces/study-v6.0"
+}

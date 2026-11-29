@@ -1,0 +1,18 @@
+{
+  "attempt_id": "v6-0-a004",
+  "corpus": "corpus-011",
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "id": "split-012",
+  "membership": null,
+  "note": "No split membership written; binary class coverage is infeasible with only label 0.",
+  "root": "local/study-v6-0/attempts/v6-0-a004",
+  "schema_version": 1,
+  "seed": 20261129,
+  "status": "p3-failed-class-coverage",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

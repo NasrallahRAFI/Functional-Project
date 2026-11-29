@@ -1,0 +1,17 @@
+{
+  "attempt_id": "v6-0-a002",
+  "corpus": "corpus-009",
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "id": "split-010",
+  "membership": null,
+  "note": "Membership will be written only if P2 passes and both classes can be placed in train/validation without group leakage. Superseded before P1 when the owner clarified the single permitted raw-source root and the plan/runner were updated.",
+  "root": "local/study-v6-0/attempts/v6-0-a002",
+  "schema_version": 1,
+  "seed": 20261129,
+  "status": "superseded-before-p1",
+  "workspace": "workspaces/study-v6.0"
+}

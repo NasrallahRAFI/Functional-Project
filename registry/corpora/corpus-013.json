@@ -1,0 +1,32 @@
+{
+  "attempt_id": "v6-0-a006",
+  "direct_raw_input_sources": [
+    "cnn-project-r001"
+  ],
+  "excluded_sources": [
+    "al-emadi-r001",
+    "itu-aris-r001",
+    "thesis-r001",
+    "wang-r001"
+  ],
+  "id": "corpus-013",
+  "lineage_metadata_sources": [
+    "musan-r001",
+    "neaptide-r001"
+  ],
+  "membership": {
+    "test": "6a83dd85924f76769f9ee2994cd35537dbd4b5ef84a730a2932c52e56b8b5c9f",
+    "train": "3716d3b0acc73a1e7c53d6824d708c8d828863b707c06bc767d74e4b0fa8a923",
+    "val": "69c931297072fed3e4e39076489e87653fc9de0589542259c77268f67120f537"
+  },
+  "note": "Only the Desktop CNN Project folder supplies raw bytes. MUSAN and NEAPTIDE are lineage/license metadata; no source audio from those archives is accessed. P4 failed when the P2 retained-window rows omitted standardized sample counts; attempt artifacts are preserved and not reused.",
+  "plan": "repository/docs/proposals/CNN_V6_0_DATA_PREPARATION_PLAN.md",
+  "plan_sha256": "cb2849d692e5f428ab1c248c26e36651579565a6c836799f647671e52539118f",
+  "root": "local/study-v6-0/attempts/v6-0-a006",
+  "schema_version": 1,
+  "source_snapshot_sha256": "0174a472e16bf3c24590bb6fc44705e6b7796973002b5edf2b26e2e8a8139b49",
+  "split": "split-014",
+  "status": "p4-failed-feature-build",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0"
+}

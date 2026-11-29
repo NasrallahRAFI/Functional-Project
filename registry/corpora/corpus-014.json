@@ -1,0 +1,33 @@
+{
+  "attempt_id": "v6-0-a007",
+  "direct_raw_input_sources": [
+    "cnn-project-r001"
+  ],
+  "excluded_sources": [
+    "al-emadi-r001",
+    "itu-aris-r001",
+    "thesis-r001",
+    "wang-r001"
+  ],
+  "id": "corpus-014",
+  "lineage_metadata_sources": [
+    "musan-r001",
+    "neaptide-r001"
+  ],
+  "membership": {
+    "test": "6b9a1cd8c47e41350a73ef7097d55bec8186311b1beccfc1c182da5a6ebea176",
+    "train": "149ca301f15b6f99c280933951d545f4a276e8f102d513d7c2e7616c789fcf7b",
+    "val": "13ac61d0f4001a88c18b1f5456ef1c64f526e20f5a0b9766c858cde0bb940d11"
+  },
+  "note": "Only Desktop CNN Project files supply raw bytes. MUSAN and NEAPTIDE are lineage/license metadata; no audio from those archives is accessed.",
+  "plan": "repository/docs/proposals/CNN_V6_0_DATA_PREPARATION_PLAN.md",
+  "plan_sha256": "be5abfb7476f7d1acd06f06b9fcde95336a4b7d5149aa14624974f17ee65ff78",
+  "root": "local/study-v6-0/attempts/v6-0-a007",
+  "schema_version": 1,
+  "source_snapshot_sha256": "0174a472e16bf3c24590bb6fc44705e6b7796973002b5edf2b26e2e8a8139b49",
+  "split": "split-015",
+  "status": "p5-preparation-passed",
+  "study": "study-v6-0",
+  "training_package_sha256": "1b5eced5a7150a151f6da2e749759ccafe7758be8637b3d0fc96d816e07c6b87",
+  "workspace": "workspaces/study-v6.0"
+}

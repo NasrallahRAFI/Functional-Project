@@ -1,0 +1,17 @@
+{
+  "attempt_id": "v6-0-a001",
+  "corpus": "corpus-008",
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "id": "split-009",
+  "membership": null,
+  "note": "Attempt v6-0-a001 stopped after P2; no split membership was created.",
+  "root": "local/study-v6-0/attempts/v6-0-a001",
+  "schema_version": 1,
+  "seed": 20261129,
+  "status": "registered-not-frozen-attempt-failed",
+  "workspace": "workspaces/study-v6.0"
+}

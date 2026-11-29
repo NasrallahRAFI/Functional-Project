@@ -1,0 +1,12 @@
+{
+  "cache_content_hash": null,
+  "corpus": "corpus-009",
+  "id": "cnn-v6-002",
+  "note": "Cache remains unbuilt until split-010 freezes and P4 passes. Superseded before P1 when the owner clarified the single permitted raw-source root and the plan/runner were updated.",
+  "root": null,
+  "schema_version": 1,
+  "split": "split-010",
+  "status": "superseded-before-p1",
+  "transform_hash": null,
+  "workspace": "workspaces/study-v6.0"
+}

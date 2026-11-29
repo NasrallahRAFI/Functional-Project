@@ -1,0 +1,38 @@
+{
+  "attempt_id": "v6-0-a007",
+  "corpus": "corpus-014",
+  "direct_raw_source": "cnn-project-r001",
+  "fractions": {
+    "test": 0.15,
+    "train": 0.7,
+    "val": 0.15
+  },
+  "frozen_record_sha256": "32f5ca876811275ae89da67cc2de3ab791c245aa9abed9703df88204ae381817",
+  "id": "split-015",
+  "membership": {
+    "test": "6b9a1cd8c47e41350a73ef7097d55bec8186311b1beccfc1c182da5a6ebea176",
+    "train": "149ca301f15b6f99c280933951d545f4a276e8f102d513d7c2e7616c789fcf7b",
+    "val": "13ac61d0f4001a88c18b1f5456ef1c64f526e20f5a0b9766c858cde0bb940d11"
+  },
+  "note": "P3 passed; independent byte-identical reproduction, both classes in all partitions, no cross-split groups or exact windows, no test cache/audio after freeze.",
+  "package_sha256": "1b5eced5a7150a151f6da2e749759ccafe7758be8637b3d0fc96d816e07c6b87",
+  "reproduction_report_sha256": "02a221cb4eb9d6912f93f395cb309a17f126987be3ce2fb331bd6d9a3818dbbe",
+  "root": "local/study-v6-0/attempts/v6-0-a007",
+  "schema_version": 1,
+  "seed": 20261129,
+  "status": "frozen-p3-p5-passed",
+  "study": "study-v6-0",
+  "workspace": "workspaces/study-v6.0",
+  "files": [
+    {
+      "path": "FROZEN.json",
+      "sha256": "32f5ca876811275ae89da67cc2de3ab791c245aa9abed9703df88204ae381817",
+      "bytes": 549
+    },
+    {
+      "path": "split_reproduction_report.json",
+      "sha256": "02a221cb4eb9d6912f93f395cb309a17f126987be3ce2fb331bd6d9a3818dbbe",
+      "bytes": 1370
+    }
+  ]
+}

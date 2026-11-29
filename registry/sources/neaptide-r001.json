@@ -1,0 +1,49 @@
+{
+  "creators": [
+    "Marcello Righi",
+    "Moreno Apicella",
+    "Oier Coretti",
+    "Andrea Vaiuso"
+  ],
+  "dataset_fingerprint": {
+    "drone_configurations": [
+      "DJIMatrice300RTK",
+      "DJIMavic2Enterprise",
+      "HolybroS500",
+      "TarotX6_B1",
+      "TarotX6_B2"
+    ],
+    "duration_profile": "Hover/Yaw approximately 10 seconds; other maneuvers approximately 2 seconds",
+    "format": "44.1 kHz mono PCM32 in the Desktop snapshot",
+    "maneuvers": [
+      "Hover",
+      "Yaw",
+      "Ascent",
+      "Descent",
+      "Front",
+      "Back",
+      "Lateral"
+    ],
+    "recordings_per_configuration_maneuver": 7
+  },
+  "direct_raw_input_source": "cnn-project-r001",
+  "doi": "10.5281/zenodo.10512044",
+  "id": "neaptide-r001",
+  "license": {
+    "conditions": [
+      "Attribution",
+      "NonCommercial"
+    ],
+    "id": "CC-BY-NC-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+  },
+  "license_record_sha256": "42a1b8ff659cc0e5159ed3f280cfe15d13cf49b2bc2b55153bde88ab5a1dcb4c",
+  "note": "This source ID records lineage and license metadata only. The admitted bytes are read exclusively from the owner-authorized Desktop CNN Project tree; external archive files were not accessed and byte-exact archive checksums are unavailable.",
+  "raw_audio_downloaded_or_read": false,
+  "record_url": "https://zenodo.org/records/10512044",
+  "review_status": "approved-metadata-fingerprint-attribution",
+  "schema_version": 1,
+  "source": "NEAPTIDE Dataset",
+  "status": "lineage-and-license-metadata-only",
+  "technical_document_url": "https://zenodo.org/records/10512044/files/NEAPTIDE.pdf"
+}
