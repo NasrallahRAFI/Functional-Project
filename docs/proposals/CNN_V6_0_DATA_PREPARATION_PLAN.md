@@ -1,6 +1,6 @@
 # CNN V6.0 Data Preparation Plan
 
-**Status:** Proposed. This plan defines the path from the owner-curated raw audio to frozen, training-ready V6.0 data. Preparation has not been run.
+**Status:** Proposed. This plan defines the path from the owner-curated raw audio to frozen, training-ready V6.0 data. Preparation has not been run. V6.0 source admission is fail-closed: the initial source allowlist is empty until a reviewed owner-curated source snapshot is explicitly registered.
 
 **Scope:** Source admission, label and provenance registration, audio validation and standardization, split creation, feature preparation, and publication of a local training package. CNN architecture, model training, threshold selection, runtime activation, and held-out evaluation are outside this plan.
 
@@ -26,6 +26,14 @@ The owner-recorded room ambient WAV saved on 29 November 2026 is registered as a
 Resolve local input roots through an ignored machine-local configuration file, not this document or Git. Register each source with an immutable source ID, revision, root-relative paths, file hashes, bytes, and available source/category metadata. For YouTube-derived audio, record the video URL or stable video identifier, extraction method/version, original audio identity, and rights/usage status. Keep source audio, derived audio, caches, private ambient recordings, and machine paths outside Git.
 
 The existing V6.0 decision excludes Al-Emadi (`al-emadi-r001`), ITU ARIS (`itu-aris-r001`), and the retired Svanström dataset (`thesis-r001`). No file with lineage to those sources may enter V6.0. The desktop folder includes a Svanström dataset README, so resolve file-level provenance before admission. A README or filename alone does not establish which WAVs came from that source. Any file with unresolved lineage, duplicate source identity, unreadable provenance, or unresolved usage status stays out of the admitted corpus until resolved under a recorded decision. Do not change these exclusions through data-preparation code.
+
+### 2.1 Fail-closed source allowlist and quarantine
+
+V6.0 has a dedicated, reviewable governance area at `docs/data-governance/v6.0/`. Its `source_allowlist.csv` is the sole source-admission list; it is intentionally empty at plan approval. The corresponding `quarantine/` directory contains a `DO_NOT_INGEST.md` marker and `quarantine_manifest.csv`. The manifest records every file in the three registered excluded source snapshots by source ID, source-relative path, SHA-256, and exclusion reason. It points to the preserved originals in their existing registered locations; it does not copy, move, rename, or delete source folders. The machine-readable paths are relative to each registered source root so the register is portable and does not disclose a machine-specific path.
+
+The P1 implementation must resolve each configured source to a registered immutable source ID and revision, then admit a file only when its `(source_id, revision, source_relative_path, sha256)` tuple appears in the reviewed allowlist. Directory discovery, glob patterns, folder labels, environment variables, and the legacy `DRONE_AUDIO_DATASET_ROOT` are never sufficient for admission. Any file missing from the allowlist, with a hash mismatch, or with excluded/unresolved lineage is quarantined and cannot be passed to standardization. Unknown files are deny-by-default. No source may be added to the allowlist until its exact snapshot, labels, lineage, rights/usage status, and owner decision are reviewed and registered; an allowlist update starts a new corpus attempt. Before P1 can run, resolve the owner-curated `CNN Project` source to a new registered snapshot if it is not already represented by an eligible source ID. The current local legacy input setting resolves to excluded Al-Emadi and must be rejected by the V6.0 preflight.
+
+The quarantine manifest is an audit pointer, not a relocation destination. Source payloads stay in their registered original folders, read-only. The preparation process may read a quarantined file only to inventory/hash it or resolve provenance; it must never decode it for candidate generation, feature extraction, or training. A file is released from quarantine only by a reviewed, versioned source decision and a new source registration/allowlist snapshot, never by editing a reason in place.
 
 ## 3. Labels and grouping
 
@@ -57,8 +65,8 @@ The test manifest is frozen with the split, but test audio remains unopened afte
 
 | Phase | Work | Required output |
 |---|---|---|
-| P0 — Register | Create the isolated V6.0 workspace, local path config, plan/contract hashes, source/corpus/split/cache identities, and attempt record. | Planned identities; no artifacts presented as prepared. |
-| P1 — Inventory | Hash files; read headers and source metadata; reconcile the manual label register and source lineage; quarantine excluded or unresolved sources. | `inventory.csv`, `label_register.csv`, `quarantine_manifest.csv`. |
+| P0 — Register | Create the isolated V6.0 workspace, local path config, plan/contract hashes, source/corpus/split/cache identities, and attempt record. Bind only source IDs present in the reviewed allowlist; reject the current legacy Al-Emadi path. | Planned identities; no artifacts presented as prepared. |
+| P1 — Inventory | Hash files; read headers and source metadata; reconcile the manual label register and source lineage; enforce the exact source allowlist; quarantine excluded, unlisted, hash-mismatched, or unresolved sources. | `inventory.csv`, `label_register.csv`, allowlist snapshot/hash, `quarantine_manifest.csv` with one path/hash/reason row per excluded file. |
 | P2 — Standardize and screen | Decode/resample approved files; enumerate 7,936-sample candidates; compute mechanical flags and sample hashes; apply fixed exclusions and duplicate rules. | `mechanical_ledger.csv`, retained sample index, deterministic exclusion report. |
 | P3 — Split and freeze | Assign admitted corpus source groups to train/validation/test; keep the owner ambient session outside those splits as a separately registered sealed holdout; run leakage and class-coverage gates; independently reproduce manifests; freeze membership. | `train.csv`, `val.csv`, sealed `test.csv`, owner-ambient holdout record, `FROZEN.json`, split reproduction report. |
 | P4 — Build training data | Write train/validation mel feature arrays, fit and save training-only normalizer, calculate training-only class weights, and verify row-to-cache alignment. | `train_features.f32`, `val_features.f32`, normalizer, weights, cache index. |
@@ -77,6 +85,8 @@ Use Windows `AboveNormal` process priority and, where practical, affinity to fou
 Preparation may be reported `PASS` only when all applicable gates pass:
 
 - Every admitted audio file has a stable ID, SHA-256, readable header, resolved source identity, and registered binary label.
+- Every decoded file exactly matches the reviewed V6.0 source allowlist tuple and hash; an empty, missing, stale, or mismatched allowlist causes preflight to stop before decoding.
+- The quarantine manifest is preserved with one source-relative path, SHA-256, and reason per excluded file; quarantine entries are absent from all candidate, corpus, split, and cache manifests.
 - No admitted file descends from an excluded V6.0 source; unresolved lineage and usage status are quarantined.
 - All admitted WAV subtypes decode under the pinned decoder; no unsupported or silently reinterpreted encoding remains.
 - Standardized audio is finite float32 at 16 kHz mono; the channel, resampler, and amplitude policies match the plan.
