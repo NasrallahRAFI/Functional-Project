@@ -113,6 +113,8 @@ h1 em { color: var(--blue); font-style: normal; font-weight: 650; }
 .result[data-state="error"] strong { color: var(--danger); }
 .monitor-actions { min-height: 100px; padding: 18px 30px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .controls { display: flex; align-items: center; gap: 18px; }
+.voice-toggle { min-height: 44px; display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.voice-toggle input { width: 17px; height: 17px; margin: 0; accent-color: var(--blue); }
 .start-button, .stop-button {
   min-height: 54px;
   border: 1px solid var(--line);
@@ -174,7 +176,7 @@ h1 em { color: var(--blue); font-style: normal; font-weight: 650; }
   .result { min-height: 205px; padding: 26px 19px; }
   .result strong { font-size: clamp(33px, 9vw, 44px); }
   .monitor-actions { min-height: 0; padding: 17px 16px; align-items: flex-start; flex-direction: column; }
-  .controls { gap: 10px; }
+  .controls { flex-wrap: wrap; gap: 10px 12px; }
   .start-button, .stop-button { min-height: 48px; padding: 0 15px; font-size: 13px; }
   .message { text-align: left; font-size: 12px; }
   .model-note { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 19px; }

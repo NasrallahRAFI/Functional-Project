@@ -53,8 +53,27 @@ const state = {
   recording: null, savingRecording: false,
   trace: [], captureSettings: null, sessionStartedAt: 0, selectedModel: null,
   samplesSourceFrame: null, ambientLogActive: false, ambientLogWindows: 0,
-  provisionalVotes: [],
+  provisionalVotes: [], speakLabels: true, lastSpokenLabel: null,
 };
+if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+  state.speakLabels = false;
+  $('speakLabels').checked = false;
+  $('speakLabels').disabled = true;
+}
+
+function speakResult(label, { force = false } = {}) {
+  if (!state.speakLabels || !('speechSynthesis' in window)
+      || typeof window.SpeechSynthesisUtterance !== 'function'
+      || !['Drone detected', 'No drone detected'].includes(label)) return;
+  if (!force && state.lastSpokenLabel === label) return;
+  const utterance = new SpeechSynthesisUtterance(label);
+  utterance.lang = 'en-US';
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utterance);
+  state.lastSpokenLabel = label;
+}
 
 function resetProvisionalVotes() {
   state.provisionalVotes = [];
@@ -263,6 +282,8 @@ function setMessage(text, error = false) {
   if (error) $('message').dataset.error = 'true'; else delete $('message').dataset.error;
 }
 function showError(title, note) {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  state.lastSpokenLabel = null;
   $('result').dataset.state = 'error'; $('resultOverline').textContent = 'INPUT NEEDS ATTENTION';
   $('resultText').textContent = title; $('resultNote').textContent = note;
 }
@@ -309,6 +330,7 @@ function render(data, requestMs) {
     $('resultNote').textContent = `Raw CNN score ${Number(data.score).toFixed(3)} · threshold ${Number(data.threshold).toFixed(3)} · provisional vote`;
     $('scoreValue').textContent = Number(data.score).toFixed(3);
   }
+  speakResult($('resultText').textContent);
 }
 function stop({ preserveMessage = false } = {}) {
   cancelRecording('Recording cancelled because monitoring stopped. Nothing was saved.');
@@ -636,6 +658,7 @@ async function start() {
     $('sampleRate').textContent = `${state.sampleRate.toLocaleString()} Hz`; $('result').dataset.state = 'clear';
     $('resultOverline').textContent = 'PROVISIONAL NO-DRONE STATUS'; $('resultText').textContent = 'No drone detected';
     $('resultNote').textContent = 'Preparing the first 0.496-second window. The label changes after a provisional two-of-three drone vote.';
+    speakResult('No drone detected', { force: true });
     $('startButton').querySelector('span:last-child').textContent = 'Monitoring'; $('stopButton').disabled = false;
     setMessage('Listening continuously. Audio is saved only when you press Record 10 seconds.');
   } catch (error) {
@@ -655,6 +678,15 @@ window.addEventListener('resize', drawWave);
 window.addEventListener('pagehide', () => stop({ preserveMessage: true }));
 $('startButton').addEventListener('click', start);
 $('stopButton').addEventListener('click', () => { stop(); $('result').dataset.state = 'clear'; $('resultOverline').textContent = 'MONITOR STOPPED'; $('resultText').textContent = 'No drone detected'; $('resultNote').textContent = 'Monitoring stopped. Start monitoring to analyze nearby sound.'; $('latency').textContent = 'WAITING FOR AUDIO'; });
+$('speakLabels').addEventListener('change', () => {
+  state.speakLabels = $('speakLabels').checked;
+  if (!state.speakLabels) {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    state.lastSpokenLabel = null;
+    return;
+  }
+  speakResult($('resultText').textContent, { force: true });
+});
 $('recordButton').addEventListener('click', toggleRecording);
 
 function updateAmbientControls() {
