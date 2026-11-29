@@ -1,0 +1,96 @@
+# CNN V6.0 Data Preparation Plan
+
+**Status:** Proposed. This plan defines the path from the owner-curated raw audio to frozen, training-ready V6.0 data. Preparation has not been run.
+
+**Scope:** Source admission, label and provenance registration, audio validation and standardization, split creation, feature preparation, and publication of a local training package. CNN architecture, model training, threshold selection, runtime activation, and held-out evaluation are outside this plan.
+
+## 1. Objective and output
+
+Turn the owner-curated audio into a reproducible V6.0 corpus that the CNN trainer can consume directly, without reading the original source files during training. Preserve the owner's binary labels, record source lineage and every cleaning decision, standardize audio, prevent examples from one original recording crossing splits, and freeze identities before training.
+
+The final training package is local and contains:
+
+- `train.csv` and `val.csv`, with one row per prepared model input and its binary label, source and group identities, and feature-cache offset.
+- Memory-mapped float32 feature arrays with shape `(N, 1, 64, 28)` and matching row order for train and validation.
+- The training-only fitted normalizer, deterministic training weights, CNN frontend configuration, and a package manifest with hashes.
+- A frozen test manifest and membership identity, held separately from the training package. Test audio is not transformed, cached, or scored during preparation.
+
+The trainer must be able to validate the package hashes and row counts, open the feature arrays and labels, and begin training without decoding raw audio. The original WAVs remain read-only.
+
+## 2. Input scope and source admission
+
+The primary input is the manually classified tree at the owner's local `CNN Project` folder. The initial inventory found 1,733 WAVs: 319 in `Drone` and 1,414 in `Non drone`. Visible negative subfolders are Background, Helicopter, Music, random noise, and Speech. The audio has heterogeneous WAV formats: 1,356 files are 16 kHz mono 16-bit; 377 are 44.1 kHz and include mono/stereo, 16-bit/32-bit audio. These counts are scouting values only; P1 will produce the authoritative inventory.
+
+The eight-minute owner-recorded ambient WAV is an optional negative source. Include only complete sessions present at the inventory freeze. Each recording session is one source group; windows from a session cannot be assigned to different splits. Later sessions require a new inventory and corpus attempt before they can be included.
+
+Resolve local input roots through an ignored machine-local configuration file, not this document or Git. Register each source with an immutable source ID, revision, root-relative paths, file hashes, bytes, and available source/category metadata. For YouTube-derived audio, record the video URL or stable video identifier, extraction method/version, original audio identity, and rights/usage status. Keep source audio, derived audio, caches, private ambient recordings, and machine paths outside Git.
+
+The existing V6.0 decision excludes Al-Emadi (`al-emadi-r001`), ITU ARIS (`itu-aris-r001`), and the retired Svanström dataset (`thesis-r001`). No file with lineage to those sources may enter V6.0. The desktop folder includes a Svanström dataset README, so resolve file-level provenance before admission. A README or filename alone does not establish which WAVs came from that source. Any file with unresolved lineage, duplicate source identity, unreadable provenance, or unresolved usage status stays out of the admitted corpus until resolved under a recorded decision. Do not change these exclusions through data-preparation code.
+
+## 3. Labels and grouping
+
+The owner's manual binary classifications are authoritative. Read labels from an explicit, reviewed label register; folder names are a cross-check, not the only machine input. Map `Drone` to label `1` and `Non drone` to label `0`. Preserve source subcategory separately so reports can describe coverage by background, helicopter, music, noise, and speech without changing the binary target. The optional owner ambient sessions are negative after the owner confirms each session's label.
+
+Create one stable group per original recording or source audio asset. If multiple files are known to be excerpts of the same original recording, assign them the same group. All windows from a group stay in one split. This plan does not require matching or grouping different files by shared background music/noise components.
+
+## 4. Audio standardization and validation
+
+Keep the source WAVs immutable. Before decoding each WAV, inspect its container subtype, sample rate, channel count, duration, and encoding. In particular, distinguish 32-bit PCM integer from 32-bit IEEE float and apply the correct numeric scaling. Reject unsupported encodings rather than guessing. Decode to finite float32 without per-file peak normalization.
+
+Convert to mono using channel 0, matching the established V5.1 input convention. Resample to 16,000 Hz using pinned high-quality resampling settings. Preserve actual amplitude; do not loudness-normalize individual files. Record source and standardized sample counts, resampling settings, sample hashes, and every mechanical flag.
+
+Run deterministic checks for decode errors, non-finite samples, exact silence, near-silence, clipping, DC offset, duration, and duplicate content. Empty or mechanically invalid inputs are excluded by a recorded reason. Validate every manually labeled drone file against the mechanical silence checks so an empty file cannot become a positive training example. Mechanical checks do not infer drone presence or change the owner's semantic label.
+
+Use the V5.1 frontend settings for the initial V6.0 data build: 16 kHz mono; 1,024-point Hann FFT and window; 256-sample hop; no centering; 64 HTK mel bands from 50 to 7,500 Hz with area normalization; power 2; `amin=1e-12`; no top-dB clipping; power-to-dB with reference 1.0; and per-band global train-fitted normalization. The CNN input is 28 frames, or 7,936 samples (0.496 seconds); the configured interval is 0.5 seconds. Enumerate a deterministic non-overlapping 7,936-sample grid within each standardized recording, dropping a final incomplete window. Each row inherits its original recording's manual binary label. This defines the V6.0 input length explicitly; the 28-frame tensor shape does not depend on the original WAV sample rate.
+
+## 5. Split and feature preparation
+
+Freeze source admission, labels, processing settings, candidate enumeration, and split seed before assigning splits. Use deterministic group-aware stratification to target 70% train, 15% validation, and 15% test by rows while keeping each source group intact. Include binary class and source category in the stratification objective where group counts permit. If a valid split cannot place both binary classes and the represented source categories into train and validation without breaking groups, stop and report the infeasibility; do not split groups to force the requested fractions.
+
+Before freezing membership, compare exact standardized-sample hashes across all admitted files. Exact duplicates form one split group and cannot appear across partitions. Record candidate counts, retained counts, source/category/class counts, group counts, exclusions, and class duration by split. Freeze canonical manifests, split identity, source inventory, and implementation/dependency hashes together.
+
+For train and validation only, generate the model-ready 64-by-28 log-mel input and persist it as contiguous float32 arrays in deterministic manifest order. Fit per-band mean and standard deviation on eligible training rows only, then normalize train and validation with those frozen statistics. Store the normalizer and its training membership hash. Do not fit any preprocessing parameter on validation or test data. Compute deterministic class weights from training rows only and store them with the package.
+
+The test manifest is frozen with the split, but test audio remains unopened after split freeze. Do not create test feature caches during preparation. Test preprocessing and scoring require a separately authorized evaluation stage that verifies the frozen source and membership identities first.
+
+## 6. Phases and required artifacts
+
+| Phase | Work | Required output |
+|---|---|---|
+| P0 — Register | Create the isolated V6.0 workspace, local path config, plan/contract hashes, source/corpus/split/cache identities, and attempt record. | Planned identities; no artifacts presented as prepared. |
+| P1 — Inventory | Hash files; read headers and source metadata; reconcile the manual label register and source lineage; quarantine excluded or unresolved sources. | `inventory.csv`, `label_register.csv`, `quarantine_manifest.csv`. |
+| P2 — Standardize and screen | Decode/resample approved files; enumerate 7,936-sample candidates; compute mechanical flags and sample hashes; apply fixed exclusions and duplicate rules. | `mechanical_ledger.csv`, retained sample index, deterministic exclusion report. |
+| P3 — Split and freeze | Assign source groups to train/validation/test, run leakage and class-coverage gates, independently reproduce manifests, and freeze membership. | `train.csv`, `val.csv`, sealed `test.csv`, `FROZEN.json`, split reproduction report. |
+| P4 — Build training data | Write train/validation mel feature arrays, fit and save training-only normalizer, calculate training-only class weights, and verify row-to-cache alignment. | `train_features.f32`, `val_features.f32`, normalizer, weights, cache index. |
+| P5 — Package and hand off | Verify all artifact hashes and shapes; produce local trainer configuration and a concise preparation report. | `training_package/` manifest, gate ledger, final report, training-ready handoff. |
+
+Any changed source file, label, dependency, transformation setting, split rule, or code snapshot starts a new attempt. Never overwrite a completed corpus or split. The test manifest and all frozen hashes remain immutable.
+
+## 7. Local resource profile
+
+Run preparation locally on four CPU cores with bounded memory. Use at most four worker processes for independent file decode/resampling; use smaller batches for feature generation and write arrays incrementally. Estimate cache sizes from the P1 inventory before P2 and stop before writing if available disk space is insufficient. Keep intermediate arrays out of RAM by using memory-mapped outputs.
+
+Use Windows `AboveNormal` process priority and, where practical, affinity to four logical CPUs. Do not use `High` or `Realtime` priority. Set a configurable memory ceiling from available RAM and ensure workers respect it. The preparation pipeline is CPU-based; it does not require a GPU. Leave the GPU available for later model training, with CPU fallback if unavailable. Record the CPU model, available RAM, process settings, Python/library versions, and elapsed time in the local run report.
+
+## 8. Blocking gates
+
+Preparation may be reported `PASS` only when all applicable gates pass:
+
+- Every admitted audio file has a stable ID, SHA-256, readable header, resolved source identity, and registered binary label.
+- No admitted file descends from an excluded V6.0 source; unresolved lineage and usage status are quarantined.
+- All admitted WAV subtypes decode under the pinned decoder; no unsupported or silently reinterpreted encoding remains.
+- Standardized audio is finite float32 at 16 kHz mono; the channel, resampler, and amplitude policies match the plan.
+- No exact-silent or near-silent retained positive remains; all cleaning/exclusion reasons are recorded.
+- Exact duplicate standardized windows and source groups do not cross splits.
+- Split manifests reproduce byte-for-byte from the frozen seed, code, inputs, and contract; every label maps to the owner's register.
+- Normalization and class weights use training rows only; feature shapes are exactly `(N, 1, 64, 28)` and match manifest order.
+- Test audio was not decoded or feature-cached during preparation.
+- The training package is self-contained except for the sealed test material and raw sources, and the trainer preflight accepts its hashes, tensor shapes, and label counts.
+
+Use gate states `PASS`, `FAIL`, `NOT_RUN`, and `NOT_IMPLEMENTED`. A failed gate ends the attempt with a stop record. Do not relax a gate or change membership within the same attempt.
+
+## 9. Storage, privacy, and authorization boundary
+
+Keep this proposal and non-sensitive code/configuration in the project catalog. Keep all local path mappings, private recordings, source audio, derived audio, feature arrays, local reports containing machine paths, and training checkpoints under ignored `local/` or registered `storage/` locations. Never commit audio, caches, labels that expose private recording details, credentials, or machine-specific paths.
+
+This plan prepares data only. It does not authorize CNN training, selection or activation of a threshold, runtime updates, test/OOD scoring, or release. Those stages require their own recorded V6.0 decisions after the training-ready package passes P0-P5.
