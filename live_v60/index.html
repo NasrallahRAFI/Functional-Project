@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f3ef">
+  <title>CNN V6.0 · Clip scorer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="masthead">
+      <a class="wordmark" href="/" aria-label="CNN V6.0 clip scorer home">
+        <span class="signal-mark" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M2 16h7l3-9 6 18 5-14 3 5h6"/></svg></span>
+        <span>FIELDNOTE <small>MODEL ROOM · V6.0</small></span>
+      </a>
+      <div class="connection"><span class="connection-dot" id="healthDot"></span><span id="healthText">CHECKING LOCAL MODEL</span></div>
+    </header>
+
+    <section class="intro" aria-labelledby="pageTitle">
+      <div>
+        <h1 id="pageTitle">Give the sound<br><em>a closer listen.</em></h1>
+        <p class="lede">Score one complete WAV clip with the selected CNN V6.0 model. Your audio is processed on this computer and discarded after scoring.</p>
+      </div>
+      <dl class="model-id">
+        <div><dt>SELECTED MODEL</dt><dd>CNN V6.0 <span>· D4</span></dd></div>
+        <div><dt>TRAINING RUN</dt><dd>30 Nov 2026 · T4</dd></div>
+        <div><dt>RUN ID</dt><dd class="mono">cnn_v60_run_20261130T082246Z</dd></div>
+      </dl>
+    </section>
+
+    <section class="workbench" aria-label="Analyze a WAV clip">
+      <div class="workbench-heading">
+        <div><h2>Choose a sound sample</h2></div>
+        <span class="format-note">WAV · up to 50 MB</span>
+      </div>
+      <form id="uploadForm">
+        <label class="drop-zone" id="dropZone" for="audioFile" tabindex="0">
+          <span class="wave-symbol" aria-hidden="true"><svg viewBox="0 0 44 34"><path d="M2 17h4l3-9 6 18 6-24 7 29 6-18 4 4h4"/></svg></span>
+          <strong id="fileLabel">Drop a WAV here or browse files</strong>
+          <span id="fileDetail">The full clip is resized to the model’s 64 × 128 feature grid.</span>
+          <input id="audioFile" type="file" accept="audio/wav,.wav" required>
+        </label>
+        <div class="form-actions">
+          <p class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span> Audio stays in memory. The app does not save or upload clips.</p>
+          <button id="scoreButton" type="submit" disabled>Analyze clip <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+
+      <section class="result-panel" id="resultPanel" data-state="empty" aria-live="polite" aria-atomic="true">
+        <div class="result-copy">
+          <h2 id="resultTitle">No score yet</h2>
+          <p id="resultMessage">Choose a WAV file to see its model score and the threshold-based label.</p>
+        </div>
+        <div class="score-readout">
+          <div class="score-line"><span>DRONE PROBABILITY</span><strong id="probability">—</strong></div>
+          <div class="meter" role="img" aria-label="Drone probability compared with the selected threshold">
+            <span class="meter-fill" id="meterFill"></span><span class="meter-threshold" id="meterThreshold"></span>
+          </div>
+          <div class="meter-labels"><span>0%</span><span id="thresholdLabel">Threshold —</span><span>100%</span></div>
+          <div class="clip-details" id="clipDetails">Waiting for analysis</div>
+        </div>
+      </section>
+      <p class="message" id="message" role="status"></p>
+    </section>
+
+    <section class="evidence" aria-label="Model and evaluation context">
+      <div class="evidence-main">
+        <h2>Read the score in context.</h2>
+        <p>This run selected D4 by five-fold cross-validation and chose its probability threshold from out-of-fold predictions. The reported holdout was scored once during the training run; these figures are recorded evidence, not a live-use guarantee.</p>
+      </div>
+      <dl class="evidence-metrics">
+        <div><dt>HOLDOUT F1</dt><dd>0.893</dd></div>
+        <div><dt>FALSE ALARM RATE</dt><dd>0.36%</dd></div>
+        <div><dt>MISS RATE</dt><dd>18.18%</dd></div>
+        <div><dt>ROC AUC</dt><dd>0.980</dd></div>
+      </dl>
+      <div class="provenance">
+        <span>FEATURE CONTRACT</span><strong>16 kHz · 64 mel bands · 128 time bins</strong>
+        <span>TRAINING SOURCE BOUNDARY</span><strong>C:\Users\Nasrallah\Desktop\CNN Project</strong>
+        <span>CHECKPOINT</span><strong id="checkpointHash">Verified when the local service starts</strong>
+      </div>
+    </section>
+
+    <footer><span>LOCAL SCORING · NO CLIP RETENTION</span><span>EXPERIMENTAL V6.0 MODEL</span></footer>
+  </main>
+</body>
+</html>

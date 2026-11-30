@@ -1,6 +1,6 @@
 # CNN Study V6.0
 
-**Status:** Attempt `v6-0-a007` passed P0-P5. The local training-ready package is `cnn-v6-007` (corpus-014/split-015). Training, threshold selection, runtime activation, test/OOD scoring, owner-ambient evaluation, and release remain unauthorized and not run.
+**Status:** Attempt `v6-0-a007` passed P0-P5. The local training-ready package is `cnn-v6-007` (corpus-014/split-015); local training, threshold selection, test/OOD scoring, and owner-ambient evaluation remain not run. A separate owner-authorized Drive run (`cnn_v60_run_20261130T082246Z`) is wired to the local-only experimental clip scorer in `live_v60/`. It is registered separately as corpus-015/split-016; source membership and split fingerprints are missing, and it is not a reproducible release.
 
 ## Authority and boundaries
 
@@ -10,8 +10,9 @@
 - Local paths, source audio, derived waveforms, and run evidence stay in ignored `local/study-v6-0/`.
 - Only exact file tuples in the V6.0 source allowlist may be decoded.
 - Al-Emadi, ITU ARIS, and Svanström remain excluded. Wang remains OOD-only unless separately authorized.
-- Training, threshold selection, runtime activation, test/OOD scoring, and release are outside scope.
+- The Drive D4 checkpoint may be used only by the experimental local clip scorer under the task-specific owner authorization recorded in `repository/registry/runtime-selections/study-v6-drive-d4-local.json`.
+- Do not train another model, score the local frozen test/OOD partitions, evaluate ambient audio, activate another checkpoint, or distribute/release the Drive artifact without a new recorded authorization.
 
 ## Preparation state
 
-The only raw input root is `C:\Users\Nasrallah\Desktop\CNN Project`, resolved by ignored local configuration. No raw audio from project-local storage, the NEAPTIDE archive, or any other location may be read, decoded, hashed, copied, or ingested. Source/license/checksum records may be consulted as text metadata only. The runner enforces the exact Desktop path and rejects additional raw-source roots. V6.0-S003 attributes 245 Desktop WAVs to NEAPTIDE based on a complete filename/model/manoeuvre/repetition matrix plus matching format and durations; it records the CC BY-NC 4.0 noncommercial coursework condition and no byte-exact archive comparison. Attempt `v6-0-a007` revalidated the Desktop snapshot, decoded only exact allowlist entries from that root, and passed P0-P5. Attempts a001-a006 remain recorded failed/superseded history. The test manifest is frozen separately; its audio was not opened after split freeze and it has no feature cache. Training and evaluation remain unauthorized.
+The only raw input root for preparation remains `C:\Users\Nasrallah\Desktop\CNN Project`, resolved by ignored local configuration. No raw audio from project-local storage, the NEAPTIDE archive, or any other location may be read, decoded, hashed, copied, or ingested. Source/license/checksum records may be consulted as text metadata only. The runner enforces the exact Desktop path and rejects additional raw-source roots. V6.0-S003 attributes 245 Desktop WAVs to NEAPTIDE based on a complete filename/model/manoeuvre/repetition matrix plus matching format and durations; it records the CC BY-NC 4.0 noncommercial coursework condition and no byte-exact archive comparison. Attempt `v6-0-a007` revalidated the Desktop snapshot, decoded only exact allowlist entries from that root, and passed P0-P5. Attempts a001-a006 remain recorded failed/superseded history. The test manifest is frozen separately; its audio was not opened after split freeze and it has no feature cache. The separate Drive run reports the same allowed root but does not include source membership hashes or a reproducible split fingerprint. Its checkpoint is used only for complete operator-selected WAV clips in `live_v60/`; the frontend reads no training data.
