@@ -8,11 +8,13 @@
   "compatibility_entry": "Functional Project/live",
   "threshold_probability": 0.5717684480953791,
   "score_kind": "probability",
+  "frontend_score_kind": "raw_logit",
+  "threshold_raw_logit_equivalent": 0.2890700399875637,
   "activation": "experimental-local-live-monitor",
-  "authorization": "Owner explicitly requested on 2026-11-30 that the V6.0 frontend match the current live-monitor interface and restore usable microphone monitoring. This authorizes local microphone inference only; it does not authorize training, threshold retuning, held-out evaluation, recording, or release.",
-  "data_boundary": "No training data is read by this frontend. Live microphone audio is sent only to the loopback service, held in memory for a three-second rolling window, and discarded without recording or logging.",
-  "window_seconds": 3.0,
+  "authorization": "Owner explicitly requested on 2026-11-30 that the V6.0 frontend restore the V5.1 monitor experience and feed it the V6.0 CNN directly. This authorizes local inference and the V5.1 explicit opt-in local recording and score-log controls for diagnostics. It does not authorize training, threshold retuning, held-out evaluation, or release.",
+  "data_boundary": "No training data is read by this frontend. Live microphone audio is sent only to the loopback service and scored in independent 0.496-second windows. Optional user-started recordings and score logs remain under ignored local storage and must not be used as training data or evaluation evidence.",
+  "window_seconds": 0.496,
   "decision_cadence_seconds": 0.496,
-  "threshold_note": "The stored probability threshold was selected on clip-level validation predictions. Applying it to rolling microphone windows is experimental and has no established live false-alarm performance.",
+  "threshold_note": "The stored probability threshold was selected on clip-level validation predictions. The frontend converts it monotonically to an equivalent raw-logit threshold for the restored V5.1 score display. Applying it to short live windows is experimental and has no established live false-alarm performance.",
   "status": "selected-local-experimental-live"
 }

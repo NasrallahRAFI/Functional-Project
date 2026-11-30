@@ -10,5 +10,5 @@
   "validation_eligible": false,
   "package_manifest": null,
   "distribution": "local-only",
-  "note": "Experimental local live-monitor integration only. Not a reproducible registered release: this Drive run lacks bound corpus membership and split identity. Its reported holdout was already scored once; no additional evaluation was performed. The clip-selected threshold is not validated for rolling live windows."
+  "note": "Experimental local live-monitor integration only, using the restored V5.1 frontend with independent 0.496-second V6.0 D4 windows. Not a reproducible registered release: this Drive run lacks bound corpus membership and split identity. Its reported holdout was already scored once; no additional evaluation was performed. The clip-selected threshold is not validated for short live windows. Optional local recordings and score logs are diagnostics and must not enter training or evaluation."
 }
