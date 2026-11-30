@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "corpus-015",
+  "study": "study-v6-0",
+  "source": "cnn-v60-drive-source-r001",
+  "external_dataset_id": "cnn-v60-local-source-001",
+  "root": "local/study-v6-0/drive-run-cnn_v60_run_20261130T082246Z",
+  "membership_sha256": null,
+  "status": "external-run-membership-unbound",
+  "separate_from": "corpus-014",
+  "note": "Identity wrapper for the earlier Drive-trained V6 artifact. The checkpoint/run record do not bind a source allowlist or corpus membership digest. This record must not be merged with the P0-P5 corpus-014 package."
+}

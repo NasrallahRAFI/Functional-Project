@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "study-v6-drive-d4-local",
+  "study": "study-v6-0",
+  "release": "v6-drive-d4-local-experimental",
+  "model_id": "CNN_V6.0_DRIVE_D4",
+  "runtime": "workspaces/study-v6.0/live_v60",
+  "compatibility_entry": "Functional Project/live",
+  "threshold_probability": 0.5717684480953791,
+  "score_kind": "probability",
+  "activation": "experimental-local-clip-scoring",
+  "authorization": "User instruction dated 2026-11-30 requested extracting the Drive-trained model and using it in the Functional Project frontend; user confirmed repointing the compatibility entry to V6.",
+  "data_boundary": "No training data is read by this frontend. It scores only the operator-selected complete WAV clip in memory.",
+  "status": "selected-local-experimental"
+}

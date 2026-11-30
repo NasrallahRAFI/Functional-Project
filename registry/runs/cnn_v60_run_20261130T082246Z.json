@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "cnn_v60_run_20261130T082246Z",
+  "study": "study-v6-0",
+  "root": "local/study-v6-0/drive-run-cnn_v60_run_20261130T082246Z",
+  "corpus": "corpus-015",
+  "split": "split-016",
+  "dataset_id": "cnn-v60-local-source-001",
+  "winner": "D4",
+  "checkpoint_sha256": "747c9c22d38d69f8220111c15241a21d391b733fcc6c9cf5e5d37e8b5ac0090c",
+  "run_record_sha256": "31c5031df993ed165a79442abeae8b9683896f007274e950e68a07213f9c79be",
+  "threshold": {
+    "probability": 0.5717684480953791,
+    "selection": "F1 on out-of-fold development predictions"
+  },
+  "reported_holdout_once": {
+    "f1": 0.8925619834710744,
+    "false_alarm_rate": 0.0035971223021582736,
+    "miss_rate": 0.18181818181818182,
+    "roc_auc": 0.9799433180728145,
+    "balanced_bce": 0.3456717487424612
+  },
+  "provenance_status": "drive-artifact; corpus-membership-and-split-fingerprint-unbound",
+  "records": ["final_model.pt", "run_record.json"]
+}

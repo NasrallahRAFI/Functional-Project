@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "v6-drive-d4-local-experimental",
+  "study": "study-v6-0",
+  "run": "cnn_v60_run_20261130T082246Z",
+  "model_id": "CNN_V6.0_DRIVE_D4",
+  "checkpoint_sha256": "747c9c22d38d69f8220111c15241a21d391b733fcc6c9cf5e5d37e8b5ac0090c",
+  "status": "local-experimental-runtime",
+  "experimental": true,
+  "validation_eligible": false,
+  "package_manifest": null,
+  "distribution": "local-only",
+  "note": "Local clip-scoring integration only. Not a reproducible registered release: Drive run lacks corpus membership and split fingerprints. Reported Drive holdout was already scored once; no additional evaluation is authorized or performed."
+}

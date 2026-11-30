@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "cnn-v60-drive-source-r001",
+  "source": "owner-authorized Desktop CNN Project tree",
+  "root": "C:\\Users\\Nasrallah\\Desktop\\CNN Project",
+  "dataset_id": "cnn-v60-local-source-001",
+  "origin": "CNN V6.0 Drive training package created from the owner-authorized source path",
+  "manifest_sha256": null,
+  "membership_sha256": null,
+  "status": "externally-reported-source-boundary-membership-unbound",
+  "note": "The Drive run record reports this sole raw source path. Its file allowlist and byte membership hash are not included in the downloaded run record. Do not treat this as corpus-014 or the current local V6 preparation package. No raw audio was accessed for this registration."
+}

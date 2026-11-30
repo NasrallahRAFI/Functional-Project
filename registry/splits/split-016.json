@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "split-016",
+  "study": "study-v6-0",
+  "corpus": "corpus-015",
+  "run": "cnn_v60_run_20261130T082246Z",
+  "seed": 6001,
+  "protocol_reported": {
+    "outer_holdout": "StratifiedGroupKFold 20%; recorded as untouched during selection and thresholding",
+    "development_cv": "5-fold grouped cross-validation",
+    "group_rule": "Filename-based heuristic described in the run record"
+  },
+  "membership": null,
+  "fingerprint": null,
+  "status": "protocol-reported-membership-unreproducible",
+  "note": "The saved run record does not bind partition membership lists or a split fingerprint. Do not compare this split as identical to split-015 or use it to score the local V6 holdout."
+}
