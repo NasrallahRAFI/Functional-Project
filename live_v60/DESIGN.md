@@ -1,17 +1,17 @@
-# Design System · CNN V6.0 Clip Scorer
+# Design System · CNN V6.0 Live Monitor
 
 ## Surface and audience
 
-An Operate surface for the owner and technical reviewers. The task is selecting one complete WAV and understanding the returned classification score.
+An Operate surface for the project owner. The task is starting a local microphone monitor and reading its current provisional drone status.
 
 ## Visual language
 
-Carry the project's mineral-green ink and open editorial spacing, with a restrained warm signal accent for score state. Use familiar controls, strong text contrast, concise model metadata, and a clear distinction between the action area and recorded evaluation evidence.
+Match the current project monitor: a pale blue-gray full-width workspace, dark ink, precise blue signal color, thin rules, compact monospaced telemetry labels, and a clean sans-serif heading. Keep the waveform and three-second frequency display on the left and the current status on the right. Use red only for the positive candidate state and errors.
 
 ## Interaction and motion
 
-The flow is file selection, local scoring, and a threshold-grounded result. Keep the selected model, current request state, errors, and score visible without dialogs. No nonessential animation.
+The primary flow is start, grant microphone permission, wait for the first three-second window, watch live scores, then stop. Make capture warmup, ready, error, and stopped states explicit. The waveform and frequency display are independent visualizations. Use only brief ease-out press feedback; honor reduced-motion preferences.
 
 ## Accessibility and responsive behavior
 
-Keep semantic landmarks, keyboard-accessible upload, visible focus, live result announcements, labeled score scale, and layouts that stack on narrow screens without horizontal overflow.
+Keep semantic landmarks, keyboard-accessible start/stop controls, visible focus, live result announcements, and a mobile layout that stacks the signal and result without horizontal overflow.

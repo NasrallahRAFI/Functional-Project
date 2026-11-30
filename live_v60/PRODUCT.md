@@ -8,27 +8,30 @@ web
 
 ## Users
 
-The project owner or reviewer who wants to inspect a complete WAV clip using the selected CNN V6.0 checkpoint.
+The project owner monitoring nearby sound locally and reviewers inspecting the selected CNN V6.0 model state.
 
 ## Product Purpose
 
-Provide a local browser interface for submitting one WAV clip and viewing the CNN V6.0 score and threshold-based label.
+Provide a local browser microphone monitor that displays a live waveform, a recent frequency view, and rolling CNN V6.0 drone scores.
 
 ## Positioning
 
-The interface runs as a local service and verifies a specific Drive-trained checkpoint and run record before accepting audio.
+The interface processes live microphone audio on the same computer using a verified Drive-trained checkpoint and run record. Audio remains in memory and is discarded.
 
 ## Operating Context
 
-The operator starts the Windows launcher, opens the local page, selects a WAV clip, and reads the resulting probability and label. Inference runs on CPU by default.
+The operator starts the Windows launcher, allows browser microphone access, and watches the local monitor. It builds a three-second rolling window and requests a score every 0.496 seconds. Inference runs on CPU by default.
 
 ## Capabilities and Constraints
 
-- Accepts WAV files up to 50 MB and scores one complete clip at a time.
-- Audio is decoded and scored in memory; it is not saved to a project data folder.
+- Captures mono microphone audio in the browser and sends short float32 chunks only to the local loopback service.
+- Scores a rolling three-second window and refreshes the result on a 0.496-second cadence after warmup.
+- The waveform and frequency display are visualization aids; the frequency display is separate from model input.
+- Audio is processed in memory and is not recorded, logged, or saved.
 - Uses run `cnn_v60_run_20261130T082246Z`, winner D4, feature shape 64 × 128, and stored threshold 0.5717684480953791.
-- This is an experimental clip-scoring interface. The reported holdout result was scored once in the training run and is not a live-use guarantee.
-- The interface does not use the separate local V6 preparation package and does not ingest raw training data.
+- The probability threshold was selected on clip-level validation predictions; applying it to rolling microphone windows is experimental and has no established live false-alarm performance.
+- The reported holdout was scored once in the training run and is not a live-use guarantee.
+- The interface does not use or ingest the separate local V6 preparation package.
 
 ## Evidence on Hand
 
@@ -38,5 +41,6 @@ The operator starts the Windows launcher, opens the local page, selects a WAV cl
 ## Product Principles
 
 - Keep model identity and inference threshold visible.
-- Keep selected audio on the local machine.
-- State the limits of the recorded evaluation wherever scores are shown.
+- Keep microphone audio on the local machine and do not retain it.
+- Make capture, warmup, inference, error, and stopped states clear.
+- State the limits of clip-selected evidence wherever live scores are shown.

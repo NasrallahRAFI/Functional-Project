@@ -15,13 +15,13 @@ if errorlevel 1 (
   "%PYTHON%" -m pip install -r "%~dp0requirements.txt"
   if errorlevel 1 (echo V6 runtime dependencies could not be installed.& exit /b 1)
 )
-start "CNN V6.0 local scorer" "%PYTHON%" "%~dp0server.py"
+start "CNN V6.0 live monitor" "%PYTHON%" "%~dp0server.py"
 for /l %%I in (1,1,60) do (
   "%PYTHON%" -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:8770/api/health', timeout=1)" >nul 2>&1
   if not errorlevel 1 goto :ready
   timeout /t 1 /nobreak >nul
 )
-echo CNN V6.0 did not become ready within 60 seconds. Check the local scorer window for the startup error.
+echo CNN V6.0 did not become ready within 60 seconds. Check the local monitor window for the startup error.
 exit /b 1
 :ready
 start "" http://127.0.0.1:8770

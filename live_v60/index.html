@@ -3,87 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1f3ef">
-  <title>CNN V6.0 · Clip scorer</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <meta name="theme-color" content="#eaf1f4">
+  <meta name="description" content="Experimental local microphone monitor for CNN V6.0 drone sound classification.">
+  <title>Drone sound monitor · Nasrallah Rafi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23eaf1f4'/%3E%3Cpath d='M5 17h5l3-8 5 16 4-11 2 3h3' fill='none' stroke='%233f63d4' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=v60-live-1">
+  <script src="/app.js?v=v60-live-1" defer></script>
 </head>
 <body>
-  <main class="page-shell">
-    <header class="masthead">
-      <a class="wordmark" href="/" aria-label="CNN V6.0 clip scorer home">
-        <span class="signal-mark" aria-hidden="true"><svg viewBox="0 0 34 30"><path d="M2 16h7l3-9 6 18 5-14 3 5h6"/></svg></span>
-        <span>FIELDNOTE <small>MODEL ROOM · V6.0</small></span>
+  <main class="shell">
+    <header class="topbar">
+      <a class="wordmark" href="https://nasrallahrafi.me/" target="_blank" rel="noreferrer" aria-label="Nasrallah Rafi home">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 17h5l3-8 5 16 4-11 2 3h3"/></svg></span>
+        <span>NASRALLAH RAFI<small>nasrallahrafi.me</small></span>
       </a>
-      <div class="connection"><span class="connection-dot" id="healthDot"></span><span id="healthText">CHECKING LOCAL MODEL</span></div>
+      <a class="visit-link" href="https://nasrallahrafi.me/" target="_blank" rel="noreferrer">Visit website <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
     </header>
 
-    <section class="intro" aria-labelledby="pageTitle">
-      <div>
-        <h1 id="pageTitle">Give the sound<br><em>a closer listen.</em></h1>
-        <p class="lede">Score one complete WAV clip with the selected CNN V6.0 model. Your audio is processed on this computer and discarded after scoring.</p>
-      </div>
-      <dl class="model-id">
-        <div><dt>SELECTED MODEL</dt><dd>CNN V6.0 <span>· D4</span></dd></div>
-        <div><dt>TRAINING RUN</dt><dd>30 Nov 2026 · T4</dd></div>
-        <div><dt>RUN ID</dt><dd class="mono">cnn_v60_run_20261130T082246Z</dd></div>
-      </dl>
-    </section>
+    <h1 id="pageTitle">Drone sound <em>monitor</em></h1>
+    <p id="systemText" class="sr-only" role="status" aria-live="polite">Checking the local V6.0 model.</p>
 
-    <section class="workbench" aria-label="Analyze a WAV clip">
-      <div class="workbench-heading">
-        <div><h2>Choose a sound sample</h2></div>
-        <span class="format-note">WAV · up to 50 MB</span>
+    <section class="monitor" aria-labelledby="pageTitle">
+      <div class="monitor-head">
+        <div class="mic-status"><span class="mic-dot" id="micDot" data-state="offline"></span><span id="micLabel">MICROPHONE OFF</span></div>
+        <span class="latency" id="latency">WAITING FOR AUDIO</span>
       </div>
-      <form id="uploadForm">
-        <label class="drop-zone" id="dropZone" for="audioFile" tabindex="0">
-          <span class="wave-symbol" aria-hidden="true"><svg viewBox="0 0 44 34"><path d="M2 17h4l3-9 6 18 6-24 7 29 6-18 4 4h4"/></svg></span>
-          <strong id="fileLabel">Drop a WAV here or browse files</strong>
-          <span id="fileDetail">The full clip is resized to the model’s 64 × 128 feature grid.</span>
-          <input id="audioFile" type="file" accept="audio/wav,.wav" required>
-        </label>
-        <div class="form-actions">
-          <p class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span> Audio stays in memory. The app does not save or upload clips.</p>
-          <button id="scoreButton" type="submit" disabled>Analyze clip <span aria-hidden="true">↗</span></button>
+      <div class="monitor-body">
+        <div class="signal-column">
+          <div class="signal-heading"><span>TOTAL INPUT · PEAK</span><span id="levelReadout">— dBFS</span></div>
+          <canvas id="waveform" aria-label="Live microphone waveform over the last 10 seconds"></canvas>
+          <div class="time-axis"><span>10 SEC HISTORY</span><span id="sampleRate">— Hz</span></div>
+          <figure class="mel-figure" aria-labelledby="melTitle">
+            <figcaption class="mel-heading"><span id="melTitle">LIVE SPECTROGRAM · 3 SEC</span><span>100–8,000 Hz</span></figcaption>
+            <canvas id="melSpectrum" aria-label="Live frequency display over the last three seconds. Visualization only; model input is the rolling audio window."></canvas>
+          </figure>
         </div>
-      </form>
-
-      <section class="result-panel" id="resultPanel" data-state="empty" aria-live="polite" aria-atomic="true">
-        <div class="result-copy">
-          <h2 id="resultTitle">No score yet</h2>
-          <p id="resultMessage">Choose a WAV file to see its model score and the threshold-based label.</p>
+        <div class="result" id="result" data-state="clear" aria-live="polite" aria-atomic="true">
+          <span class="result-overline" id="resultOverline">EXPERIMENTAL V6.0 STATUS</span>
+          <strong id="resultText">No Drone detected</strong>
+          <span class="result-note" id="resultNote">Start monitoring to analyze nearby sound. The first score appears after a fresh three-second window.</span>
         </div>
-        <div class="score-readout">
-          <div class="score-line"><span>DRONE PROBABILITY</span><strong id="probability">—</strong></div>
-          <div class="meter" role="img" aria-label="Drone probability compared with the selected threshold">
-            <span class="meter-fill" id="meterFill"></span><span class="meter-threshold" id="meterThreshold"></span>
-          </div>
-          <div class="meter-labels"><span>0%</span><span id="thresholdLabel">Threshold —</span><span>100%</span></div>
-          <div class="clip-details" id="clipDetails">Waiting for analysis</div>
-        </div>
-      </section>
-      <p class="message" id="message" role="status"></p>
-    </section>
-
-    <section class="evidence" aria-label="Model and evaluation context">
-      <div class="evidence-main">
-        <h2>Read the score in context.</h2>
-        <p>This run selected D4 by five-fold cross-validation and chose its probability threshold from out-of-fold predictions. The reported holdout was scored once during the training run; these figures are recorded evidence, not a live-use guarantee.</p>
       </div>
-      <dl class="evidence-metrics">
-        <div><dt>HOLDOUT F1</dt><dd>0.893</dd></div>
-        <div><dt>FALSE ALARM RATE</dt><dd>0.36%</dd></div>
-        <div><dt>MISS RATE</dt><dd>18.18%</dd></div>
-        <div><dt>ROC AUC</dt><dd>0.980</dd></div>
-      </dl>
-      <div class="provenance">
-        <span>FEATURE CONTRACT</span><strong>16 kHz · 64 mel bands · 128 time bins</strong>
-        <span>TRAINING SOURCE BOUNDARY</span><strong>C:\Users\Nasrallah\Desktop\CNN Project</strong>
-        <span>CHECKPOINT</span><strong id="checkpointHash">Verified when the local service starts</strong>
+      <div class="monitor-actions">
+        <div class="controls">
+          <button class="start-button" id="startButton" type="button"><span class="button-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v8m-4-4v4a4 4 0 0 0 8 0V7M6 17h8"/></svg></span><span>Start monitoring</span></button>
+          <button class="stop-button" id="stopButton" type="button" disabled>Stop</button>
+        </div>
+        <p id="message" class="message" role="status">Audio stays on this device. Nothing is recorded.</p>
       </div>
     </section>
 
-    <footer><span>LOCAL SCORING · NO CLIP RETENTION</span><span>EXPERIMENTAL V6.0 MODEL</span></footer>
+    <section class="model-note" aria-label="V6.0 model and evaluation details">
+      <div class="model-summary"><strong id="activeModelName">CNN V6.0 · D4</strong><span id="activeModelDetails">Checking the verified local checkpoint…</span></div>
+      <div class="model-evidence">
+        <span class="evidence-note" id="modelEvidenceActive">EXPERIMENTAL · CLIP-SELECTED THRESHOLD</span>
+        <span class="candidate-note" id="modelEvidenceStatus">This model's threshold was selected on clip-level validation predictions. Live window behavior and false-alarm performance are not validated.</span>
+      </div>
+      <details class="session-tools">
+        <summary>Model identity and score details</summary>
+        <div class="model-details">
+          <div><span>DRONE PROBABILITY</span><strong id="scoreValue">Waiting for a three-second window</strong></div>
+          <div><span>CLIP-LEVEL THRESHOLD</span><strong id="thresholdValue">—</strong></div>
+          <div><span>DECISION CADENCE</span><strong id="cadenceValue">0.496 sec · rolling 3 sec input</strong></div>
+          <div><span>TRAINING RUN</span><strong>cnn_v60_run_20261130T082246Z · D4</strong></div>
+          <div class="hash-row"><span>CHECKPOINT SHA-256</span><strong id="checkpointHash">Verified by the local service</strong></div>
+        </div>
+        <p class="evaluation-note">The reported holdout was scored once during training and does not establish microphone performance. Live labels are experimental guidance, not a validated alert.</p>
+      </details>
+    </section>
+
+    <footer class="footnote">
+      <p><strong>Local, experimental monitoring</strong> · Audio is processed in memory on this computer and discarded. Live scores apply a clip-level threshold to rolling windows; window behavior has not been independently validated.</p>
+    </footer>
   </main>
 </body>
 </html>
