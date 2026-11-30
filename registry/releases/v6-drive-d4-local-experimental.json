@@ -10,5 +10,5 @@
   "validation_eligible": false,
   "package_manifest": null,
   "distribution": "local-only",
-  "note": "Local clip-scoring integration only. Not a reproducible registered release: Drive run lacks corpus membership and split fingerprints. Reported Drive holdout was already scored once; no additional evaluation is authorized or performed."
+  "note": "Experimental local live-monitor integration only. Not a reproducible registered release: this Drive run lacks bound corpus membership and split identity. Its reported holdout was already scored once; no additional evaluation was performed. The clip-selected threshold is not validated for rolling live windows."
 }
