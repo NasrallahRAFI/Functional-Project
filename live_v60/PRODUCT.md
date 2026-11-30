@@ -20,16 +20,18 @@ The interface processes live microphone audio on the same computer using a verif
 
 ## Operating Context
 
-The operator starts the Windows launcher, allows browser microphone access, and watches the local monitor. It builds a three-second rolling window and requests a score every 0.496 seconds. Inference runs on CPU by default.
+The operator starts the Windows launcher, allows browser microphone access, and watches the local monitor. It scores each fresh 0.496-second microphone window at the same cadence. The three-second spectrogram is visualization only. Inference runs on CPU by default.
 
 ## Capabilities and Constraints
 
 - Captures mono microphone audio in the browser and sends short float32 chunks only to the local loopback service.
-- Scores a rolling three-second window and refreshes the result on a 0.496-second cadence after warmup.
+- Scores each fresh 0.496-second microphone window; the three-second frequency view is visualization only.
 - The waveform and frequency display are visualization aids; the frequency display is separate from model input.
-- Audio is processed in memory and is not recorded, logged, or saved.
+- Audio is processed locally in memory. It is saved only after the operator explicitly starts local recording in Session tools; ambient score logs contain scores and metadata, never audio.
+- Optional monitor recordings and score logs live outside Git under the ignored local monitor-recordings folder. They are not part of the V6 source allowlist or training pipeline.
 - Uses run `cnn_v60_run_20261130T082246Z`, winner D4, feature shape 64 × 128, and stored threshold 0.5717684480953791.
-- The probability threshold was selected on clip-level validation predictions; applying it to rolling microphone windows is experimental and has no established live false-alarm performance.
+- The probability threshold was selected on clip-level validation predictions; applying it to short live windows is experimental and has no established live false-alarm performance. A threshold crossing is a candidate, not a confirmed drone detection.
+- Windows below -80 dBFS RMS are reported as quiet and are not scored by the CNN.
 - The reported holdout was scored once in the training run and is not a live-use guarantee.
 - The interface does not use or ingest the separate local V6 preparation package.
 

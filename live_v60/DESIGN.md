@@ -10,7 +10,7 @@ Match the current project monitor: a pale blue-gray full-width workspace, dark i
 
 ## Interaction and motion
 
-The primary flow is start, grant microphone permission, wait for the first three-second window, watch live scores, then stop. Make capture warmup, ready, error, and stopped states explicit. The waveform and frequency display are independent visualizations. Use only brief ease-out press feedback; honor reduced-motion preferences.
+The primary flow is start, grant microphone permission, receive the first decision after one 0.496-second window, watch per-window scores, then stop. Make capture warmup, ready, error, quiet-input, and stopped states explicit. The three-second frequency display is independent of model input. Use only brief ease-out press feedback; honor reduced-motion preferences.
 
 ## Accessibility and responsive behavior
 
